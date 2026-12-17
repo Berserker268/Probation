@@ -43,6 +43,9 @@ class Model:
         glScalef(scale,-scale,.01)
         glRotatef(turn,0,1,0)
         for part,layer in self.layers:
+            # The tail crosses behind the head when the student faces us.
+            if (part=="tail_far" and c<0) or (part=="tail_near" and c>=0):
+                continue
             if (part=="eyes" and openness<.13) or (part=="lids" and openness>=.13):
                 continue
             glPushMatrix()

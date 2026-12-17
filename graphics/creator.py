@@ -31,7 +31,7 @@ class Creator:
 
     def options(self):
         for name,values,y,width in (("gender",("female","male"),206,174),
-                                    ("skin",SKIN,290,66),("hair",STYLES[self.student.gender],374,114),
+                                    ("skin",SKIN,290,66),("hair",STYLES,374,114),
                                     ("hair_color",HAIR_COLORS,458,84),
                                     ("jacket",JACKETS,542,66)):
             for i,value in enumerate(values):
