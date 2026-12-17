@@ -115,3 +115,19 @@ class CreatorTests(unittest.TestCase):
         with patch("graphics.creator.perf_counter",side_effect=[1.01,1.04]):
             self.assertFalse(page.tick())
             self.assertTrue(page.tick())
+
+    def test_compact_student_proportions(self):
+        from graphics.character import model
+        from graphics.body import SOLE, WAIST
+        for gender in ("female", "male"):
+            student = model(gender, 1, 0, 0, True)
+            heights = {}
+            for part, faces in student.layers:
+                for *_, vertices in faces:
+                    heights.setdefault(part, []).extend(v[1].value for _,v in vertices)
+            self.assertEqual(min(heights["legs"]), SOLE)
+            self.assertGreaterEqual(max(heights["legs"]), WAIST)
+            for arm in ("left_arm", "right_arm"):
+                self.assertLess(min(heights[arm]), WAIST)
+                self.assertGreater(max(heights[arm]), 145)
+            self.assertLess(max(heights["head"])-SOLE, 100)

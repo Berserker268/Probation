@@ -7,7 +7,7 @@ from world.furniture import path_bench
 from world.geometry import Water, box, face, tint
 from world.grounds import promenade
 from world.layout import (
-    BANK, DECK_END, DECK_PLANKS, DECK_START,
+    BANK, DECK_END, DECK_HEIGHT, DECK_PLANKS, DECK_START,
     DECK_Y, LAKE_CENTER, WATER_EDGE,
 )
 from world.plants import tree
@@ -87,7 +87,7 @@ def lake_wave(x,y,seconds):
 def park(campus):
     lake_surface(campus)
     for i in range(DECK_PLANKS):
-        box(campus, DECK_START+i*10,DECK_Y,0,9,62,4,WOOD if i%2 else 0xd58b52)
+        box(campus, DECK_START+i*10,DECK_Y,0,9,62,DECK_HEIGHT,WOOD if i%2 else 0xd58b52)
     for u in (520,590,661):
         for v in (-69,-9):
             box(campus, u,v,0,7,7,21,INK)

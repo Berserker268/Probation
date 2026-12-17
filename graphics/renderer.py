@@ -10,12 +10,13 @@ from OpenGL.GLUT import glutSwapBuffers
 from config import EYE_HEIGHT, GATE_Y, HALL_BY_GENDER
 from functools import lru_cache
 from graphics import visibility
+from graphics.first_person import draw_body
 from graphics.water import draw_water
 from math import cos, exp, radians, sin, tau
 from time import perf_counter
 from world.campus import draw_campus
 from world.geometry import Water, face, tint
-from world.layout import BUILDINGS
+from world.layout import DECK_HEIGHT, BUILDINGS
 
 
 water_time = 0.0
@@ -118,7 +119,7 @@ def display(camera, creator, viewport):
     gluPerspective(visibility.VERTICAL_FOV,viewport.aspect,0.5,6000)
     glMatrixMode(GL_MODELVIEW)
     glLoadIdentity()
-    eye = camera.x,camera.y,EYE_HEIGHT
+    eye = camera.x,camera.y,camera.player.eye_height
     a,p = radians(camera.heading),radians(camera.pitch)
     glBegin(GL_QUADS)
     # Fill the viewport before applying the world camera.
@@ -130,10 +131,11 @@ def display(camera, creator, viewport):
             glColor3f(1-.59*t,.87-.21*t,.79+.12*t)
             glVertex3f(u*viewport.aspect,v,-1)
     glEnd()
-    gluLookAt(*eye,camera.x+sin(a)*cos(p),camera.y+cos(a)*cos(p),EYE_HEIGHT+sin(p),0,0,1)
+    gluLookAt(*eye,camera.x+sin(a)*cos(p),camera.y+cos(a)*cos(p),eye[2]+sin(p),0,0,1)
     glBegin(GL_QUADS)
     render_faces(visible_faces(eye,a,p,viewport.aspect))
     glEnd()
+    draw_body(camera)
     glutSwapBuffers()
 
 
@@ -141,7 +143,9 @@ def can_face_camera(item):
     # A level walking camera can never see the back of an opaque floor or roof.
     # Animated water can cross eye height and must keep all its resting geometry.
     (a,b,c,d),material,_ = item
-    return a!=0 or b!=0 or c*EYE_HEIGHT+d>=0 or isinstance(material,Water)
+    # Retain horizontal faces visible from either deck or ground during a step.
+    eye = EYE_HEIGHT + (DECK_HEIGHT+.12 if c>0 else -.12)
+    return a!=0 or b!=0 or c*eye+d>=0 or isinstance(material,Water)
 
 
 def prepare_map(campus):

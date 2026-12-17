@@ -5,12 +5,10 @@ from OpenGL.GLUT import (
     glutInitWindowSize, glutKeyboardFunc, glutMainLoop, glutMouseFunc,
     glutPostRedisplay,
 )
-from config import START
 from graphics import renderer
 from graphics.camera import Camera
 from graphics.viewport import Viewport
 from graphics.creator import Creator
-from math import hypot
 from systems.controls import Controls
 from time import perf_counter, sleep
 from world.layout import hall_spawn
@@ -27,9 +25,10 @@ creator = Creator()
 def enter_campus():
     creator.drag = None
     creator.active = False
-    camera.x,camera.y,_ = hall_spawn(creator.student.gender)
+    x,y,_ = hall_spawn(creator.student.gender)
+    camera.player.place(x,y,creator.student)
     camera.heading = 90 if camera.x<0 else -90
-    camera.pitch = camera.vx = camera.vy = 0.0
+    camera.pitch = 0.0
     glutPostRedisplay()
 
 
@@ -41,8 +40,7 @@ def keyboard(key, x, y):
     if key == b'\x1b':
         controls.release()
     elif key.lower() == b'r':
-        camera.x, camera.y, camera.heading, camera.pitch = START
-        camera.vx = camera.vy = 0.0
+        camera.reset()
         glutPostRedisplay()
 
 
@@ -78,10 +76,12 @@ def idle():
     sample = controls.poll()
     if sample is None:
         if controls.center is None:
-            camera.vx = camera.vy = 0.0
+            if camera.player.moving:
+                camera.player.stop()
+                glutPostRedisplay()
         return
     dt,dx,dy,forward,right = sample
-    if dx or dy or forward or right or hypot(camera.vx,camera.vy) > .01:
+    if dx or dy or forward or right or camera.player.moving:
         camera.advance(campus, *sample)
         glutPostRedisplay()
 

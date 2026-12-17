@@ -18,7 +18,7 @@ The camera can cross the gate in either direction. The porch curb and campus per
 
 ### Student creation
 
-The creator offers two gender choices, five skin tones, three hairstyles per character, four hair colours (black, brunette, blonde and muted auburn) and five jacket colours. Female students can choose a wolf cut, bangs or a high ponytail and start outside Cedar Hall. Male students can choose a middle part, mullet or brushback and start outside Maple Hall. The first-person preview keeps the choices in memory for this session. The model appears in the creator only. The campus camera uses eye height 25. R still returns the camera to the gate porch for inspection.
+The creator offers two gender choices, five skin tones, three hairstyles per character, four hair colours (black, brunette, blonde and muted auburn) and five jacket colours. Female students can choose a wolf cut, bangs or a high ponytail and start outside Cedar Hall. Male students can choose a middle part, mullet or brushback and start outside Maple Hall. The first-person preview keeps the choices in memory for this session. After entry, look down to see the selected uniform, hands, shorts and boots. The local first-person mesh omits the head and hair. Full body shows the compact uniform, rounded hands, shorts and boots. The eye follows the player at height 25 above the ground or deck with a small step motion. R still returns the camera to the gate porch for inspection.
 
 Students blink and breathe in portrait and full-body views. Changing gender or hairstyle keeps the selected hair colour. The preview smooths drag input across the full circle. Hair uses separate far and near surfaces around the head. Draw order is approximate at silhouettes. The menu uses thickened [Patrick Hand](https://github.com/google/fonts/tree/main/ofl/patrickhand) by Patrick Wagesreiter. The uppercase subset in fonts/lettering.json contains precomputed glyph triangles and advances in 1000 units per em. See [SIL Open Font License](fonts/OFL.txt). No font installation is required.
 
@@ -34,6 +34,8 @@ Students blink and breathe in portrait and full-body views. Changing gender or h
 
 In world coordinates, north is +Y, east is +X and elevation is +Z. The grounds measure 2600 by 2100 units. The 74-unit paths have contrasting borders. ROUTES contains their control points. The diagram is a snapshot of the layout and is not loaded by the game.
 
+The player owns the collision footprint, position and velocity. Actual travel drives arm swing and steps. The local body draws after the world in the same perspective. Close objects can overlap the extremities because the collision system uses a single footprint and the template has no depth test. Deck height changes in one step. There is no general stair or terrain physics.
+
 ## Source guide
 
 Run `python main.py` on Windows. The map is assembled by `world/campus.py`.
@@ -46,6 +48,7 @@ Run `python main.py` on Windows. The map is assembled by `world/campus.py`.
 | Object placement and per-campus geometry and collision lists | `world/campus.py`, `world/state.py` |
 | Shared shapes, facades and roofs | `world/geometry.py`, `world/buildings.py` |
 | Outdoor details | `world/grounds.py`, `world/plants.py`, `world/furniture.py`, `world/lake.py`, `world/fountain.py` |
+| Local player, walking and visible body | `entities/player.py`, `graphics/first_person.py` |
 | Student choices, menu and character mesh | `entities/student.py`, `graphics/creator.py`, `graphics/character.py`, `graphics/palette.py` |
 | Windows input, camera movement and collision | `systems/controls.py`, `graphics/camera.py`, `systems/collision.py` |
 | Drawing, visibility and animated water | `graphics/renderer.py`, `graphics/visibility.py`, `graphics/water.py` |

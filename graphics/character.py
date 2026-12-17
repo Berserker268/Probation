@@ -4,9 +4,9 @@ from OpenGL.GL import (glVertex3f, glColor3f, glPushMatrix, glPopMatrix,
 from functools import lru_cache
 from math import cos, radians, sin, tau
 from graphics.visibility import packed
-from graphics.palette import HAIR_COLORS, INK, JACKETS, PAPER, SKIN
+from graphics.palette import HAIR_COLORS, JACKETS, SKIN
 from graphics.head import head, hair_back
-from graphics.body import body
+from graphics.body import body, SOLE, WAIST
 
 
 @lru_cache(maxsize=4096)
@@ -37,23 +37,30 @@ class Model:
     def draw(self,turn,seconds):
         breath, openness = idle_pose(seconds)
         c,s = cos(radians(turn)),sin(radians(turn))
-        scale,base = (2.94,640) if self.full else (8.3,1660)
+        scale,base = (5.72,640+SOLE*5.72) if self.full else (8.65,1730)
         glPushMatrix()
         glTranslatef(262,base,0)
         glScalef(scale,-scale,.01)
         glRotatef(turn,0,1,0)
-        for part,layer in self.layers:
+        # Bring the nearer arm in front of the shirt when turning in profile.
+        layers = list(self.layers)
+        near = "left_arm" if s>0 else "right_arm"
+        if abs(s)>.32:
+            arm = next(i for i,(part,_) in enumerate(layers) if part==near)
+            torso = max(i for i,(part,_) in enumerate(layers) if part=="torso")
+            layers.insert(torso,layers.pop(arm))
+        for part,layer in layers:
             # The tail crosses behind the head when the student faces us.
             if (part=="tail_far" and c<0) or (part=="tail_near" and c>=0):
                 continue
             if (part=="eyes" and openness<.13) or (part=="lids" and openness>=.13):
                 continue
             glPushMatrix()
-            if part=="torso":
+            if part=="torso" or part.endswith("_arm"):
                 # Expand from the waist. Arms and jacket details move together.
-                glTranslatef(0,87,0)
-                glScalef(1+.006*breath,1+.012*breath,1+.02*breath)
-                glTranslatef(0,-87,0)
+                glTranslatef(0,WAIST,0)
+                glScalef(1+.006*breath,1+.021*breath,1+.02*breath)
+                glTranslatef(0,-WAIST,0)
             elif part!="legs":
                 glTranslatef(0,.48*breath,0)
                 if part=="eyes":
@@ -126,17 +133,6 @@ def model(gender,tone,uniform,style,full,hair_color=1):
     skin,jacket = SKIN[tone],JACKETS[uniform]
     male = gender=="male"
     body(m,skin,jacket,male,full)
-    m.patch(PAPER,[(-6,6,145),(6,6,145),(.35,12,122),(-.35,12,122)])
-    for s in (-1,1):
-        m.patch(INK,[(s*6,6,147),(s*10,7,144),(s*.8,12,121),(0,12,122)])
-        m.patch(0xe6d7ad,[(s*7,7,146),(s*8,7,145),(s*.5,12,122),(0,12,122)])
-    m.patch(INK,[(-.6,11,85),(.6,11,85),(.6,12,122),(-.6,12,122)])
-    for z in (95,106,117):
-        m.patch(0xe2c588,[(-.65,12,z),(.65,12,z),(.65,12,z+1.3),(-.65,12,z+1.3)])
-    m.flush()
-    for x,z,w,h in ((-11,126,1.3,8),(-10,133,5,1.5),(-10,129.5,5,1.4),(-6,130,1.4,4)):
-        m.patch(PAPER,[(x,10,z),(x+w,10,z),(x+w,10,z+h),(x,10,z+h)])
-    m.flush()
     m.part = "head"
     head(m,skin,style,male,hair)
     return m
