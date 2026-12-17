@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.venv/
+/.*/
+/skills/
+/data/skills/
+/skills-lock.json
+/Academic_Probation_Original_Game_Plan.pdf
+/Academic-Probation-Campus.png
