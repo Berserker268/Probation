@@ -1,28 +1,34 @@
 """Headless movement checks against the same footprints used by the preview."""
-import unittest
+from config import CLEARANCE, FOUNTAIN_Y
+from graphics.renderer import prepare_map
 from math import hypot
+from systems.collision import bounded_step, lake_contact
+from world.layout import BUILDINGS, DECK_END, DECK_Y, LAKE_CENTER, WATER_EDGE
+from world.state import Campus
+import unittest
 
-import campus as c
+
+campus = Campus()
 
 
 class CampusCollisionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        c.prepare_map()
+        prepare_map(campus)
 
     def test_fountain_stops_fast_and_diagonal_approaches(self):
         for dx,dy in [(0,1),(0,-1),(1,0),(-1,0),(.6,.8)]:
             with self.subTest(direction=(dx,dy)):
-                x,y = c.bounded_step(-100*dx,c.FOUNTAIN_Y-100*dy,200*dx,200*dy)
-                self.assertAlmostEqual(hypot(x,y-c.FOUNTAIN_Y),76+c.CLEARANCE)
-                self.assertLess(x*dx+(y-c.FOUNTAIN_Y)*dy,0)
+                x,y = bounded_step(campus, -100*dx,FOUNTAIN_Y-100*dy,200*dx,200*dy)
+                self.assertAlmostEqual(hypot(x,y-FOUNTAIN_Y),76+CLEARANCE)
+                self.assertLess(x*dx+(y-FOUNTAIN_Y)*dy,0)
 
     def test_slide_and_move_away(self):
-        x,y = c.bounded_step(0,-387,30,30)
+        x,y = bounded_step(campus, 0,-387,30,30)
         self.assertGreater(x,0)
-        self.assertGreaterEqual(hypot(x,y-c.FOUNTAIN_Y),82-1e-6)
-        self.assertLess(c.bounded_step(x,y,0,-10)[1],y)
-        x,y = c.bounded_step(0,-944,90,18)
+        self.assertGreaterEqual(hypot(x,y-FOUNTAIN_Y),82-1e-6)
+        self.assertLess(bounded_step(campus, x,y,0,-10)[1],y)
+        x,y = bounded_step(campus, 0,-944,90,18)
         self.assertAlmostEqual(x,53.5)
         self.assertAlmostEqual(y,-926)
 
@@ -31,15 +37,15 @@ class CampusCollisionTests(unittest.TestCase):
         for sx in (-1,1):
             for sy in (-1,1):
                 nx,ny = sx*.72,sy*(1-.72**2)**.5
-                x,y = c.bounded_step(100*nx,c.FOUNTAIN_Y+100*ny,60*nx,60*ny)
-                self.assertAlmostEqual(hypot(x,y-c.FOUNTAIN_Y),126.5)
-        self.assertEqual(len(c.seat_arcs),33)
-        for arc in c.seat_arcs:
+                x,y = bounded_step(campus, 100*nx,FOUNTAIN_Y+100*ny,60*nx,60*ny)
+                self.assertAlmostEqual(hypot(x,y-FOUNTAIN_Y),126.5)
+        self.assertEqual(len(campus.seat_arcs),33)
+        for arc in campus.seat_arcs:
             for end in (-arc.length/2,arc.length/2):
                 u,v,_ = arc.point(end,.5,0)
                 a,b = arc.nearest(u,v)
                 self.assertAlmostEqual(hypot(u-a,v-b),0)
-        _,stop = c.bounded_step(-900,-804,0,45)
+        _,stop = bounded_step(campus, -900,-804,0,45)
         self.assertAlmostEqual(stop,-796.5)
 
     def test_solid_props(self):
@@ -57,41 +63,41 @@ class CampusCollisionTests(unittest.TestCase):
             ("pergola post",(343,267),(0,75),(343,291)),
         ]:
             with self.subTest(name=name):
-                x,y = c.bounded_step(*start,*motion)
+                x,y = bounded_step(campus, *start,*motion)
                 self.assertAlmostEqual(x,stop[0])
                 self.assertAlmostEqual(y,stop[1])
 
     def test_lake_perimeter(self):
         # Test the full drawn outline, including the lobes of the lake.
-        cx,cy = c.LAKE_CENTER
-        for i,(ax,ay,_) in enumerate(c.WATER_EDGE):
-            bx,by,_ = c.WATER_EDGE[i-1]
+        cx,cy = LAKE_CENTER
+        for i,(ax,ay,_) in enumerate(WATER_EDGE):
+            bx,by,_ = WATER_EDGE[i-1]
             x,y = (ax+bx)/2,(ay+by)/2
-            if abs(y-c.DECK_Y)<=31 and x<c.DECK_END:
+            if abs(y-DECK_Y)<=31 and x<DECK_END:
                 continue
             start = cx+1.22*(x-cx), cy+1.22*(y-cy)
-            self.assertIsNone(c.lake_contact(*start))
-            stop = c.bounded_step(*start,cx-start[0],cy-start[1])
-            self.assertIsNone(c.lake_contact(*stop))
+            self.assertIsNone(lake_contact(*start))
+            stop = bounded_step(campus, *start,cx-start[0],cy-start[1])
+            self.assertIsNone(lake_contact(*stop))
             self.assertGreater(hypot(stop[0]-cx,stop[1]-cy),90)
 
     def test_deck_access_end_and_return(self):
-        end = c.bounded_step(490,-39,500,0)
+        end = bounded_step(campus, 490,-39,500,0)
         self.assertEqual(end,(663.5,-39))
-        self.assertIsNotNone(c.lake_contact(670,-39))
-        self.assertAlmostEqual(c.bounded_step(*end,-170,0)[0],493.5)
+        self.assertIsNotNone(lake_contact(670,-39))
+        self.assertAlmostEqual(bounded_step(campus, *end,-170,0)[0],493.5)
         for side in (-1,1):
-            x,y = c.bounded_step(580,-39,100,side*90)
+            x,y = bounded_step(campus, 580,-39,100,side*90)
             self.assertEqual(x,663.5)
             self.assertAlmostEqual(y,-39+side*20.5)
 
     def test_shoreline_slide(self):
         # Both endpoints are dry, but the straight route cuts through the lake.
-        self.assertIsNotNone(c.lake_contact(965,5))
+        self.assertIsNotNone(lake_contact(965,5))
         x,y = 1010,-45
         for _ in range(25):
-            x,y = c.bounded_step(x,y,-3.6,4)
-            self.assertIsNone(c.lake_contact(x,y))
+            x,y = bounded_step(campus, x,y,-3.6,4)
+            self.assertIsNone(lake_contact(x,y))
         self.assertGreater(y,0)
         self.assertGreater(x,1010-90)
 
@@ -99,21 +105,21 @@ class CampusCollisionTests(unittest.TestCase):
         for start,delta in [((0,-1200),(0,300)),((500,625),(135,0)),
                             ((515,-39),(140,0)),((-825,-810),(0,100))]:
             with self.subTest(start=start):
-                x,y = c.bounded_step(*start,*delta)
+                x,y = bounded_step(campus, *start,*delta)
                 self.assertAlmostEqual(x,start[0]+delta[0])
                 self.assertAlmostEqual(y,start[1]+delta[1])
 
     def test_clear_of_lamp_after_sliding_past_corner(self):
-        x,y = c.bounded_step(0,-935,90,18)
+        x,y = bounded_step(campus, 0,-935,90,18)
         self.assertGreater(x,76.5)
         self.assertAlmostEqual(y,-917)
 
     def test_buildings_and_trees(self):
-        for building in c.BUILDINGS.values():
+        for building in BUILDINGS.values():
             x,y = building.entrance
-            self.assertLess(c.bounded_step(x,y-60,0,180)[1],y)
-        for x,y,_ in c.tree_sites:
-            self.assertLessEqual(c.bounded_step(x-22,y,55,0)[0],x-12)
+            self.assertLess(bounded_step(campus, x,y-60,0,180)[1],y)
+        for x,y,_ in campus.tree_sites:
+            self.assertLessEqual(bounded_step(campus, x-22,y,55,0)[0],x-12)
 
 
 if __name__ == "__main__":

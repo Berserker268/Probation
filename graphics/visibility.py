@@ -118,13 +118,13 @@ def build(faces, ground=False):
     return normal, build(low), same, build(high), bounds
 
 
-def frustum(eye, yaw, pitch):
+def frustum(eye, yaw, pitch, aspect=1.25):
     """Four inward-facing side planes for the camera perspective."""
     forward = sin(yaw)*cos(pitch),cos(yaw)*cos(pitch),sin(pitch)
     right = cos(yaw),-sin(yaw),0
     up = -sin(yaw)*sin(pitch),-cos(yaw)*sin(pitch),cos(pitch)
     planes = []
-    for axis,scale in ((right,1.25),(up,1)):
+    for axis,scale in ((right,aspect),(up,1)):
         for sign in (-1,1):
             a,b,c = (scale*tan(radians(VERTICAL_FOV/2))*f+sign*v for f,v in zip(forward,axis))
             planes.append((a,b,c,-a*eye[0]-b*eye[1]-c*eye[2],a>0,b>0,c>0))

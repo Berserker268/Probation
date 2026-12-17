@@ -24,7 +24,7 @@ Agreed initial north-to-south map:
 
 The main gate connects to the entrance plaza. Walking paths connect the campus. Add perimeter walls, trees, benches, a fountain, grass and field markings/goalposts where appropriate. The computer lab has been removed entirely; its old footprint is green space, not a new mandatory gameplay building.
 
-The current Codex screenshot reports that additional residence halls and spawn positions outside their entrances have been prepared (Maple Hall is visible), bringing the reported building count to seven. Preserve this existing work; confirm the other hall name, spawn-selection rules and final placement from code/user rather than guessing. The preview currently starts at the main gate.
+The preview opens with student creation. The current hall defaults place female students outside Cedar Hall and male students outside Maple Hall. The campus remains first person.
 
 Campus interior priorities, once approved: academic classrooms, faculty office, exam hall, cafeteria and library. Make room entrances and wall-level collision compatible with interiors instead of permanently blocking doorways with solid whole-building bounds.
 

@@ -1,17 +1,29 @@
 """Regression checks for visibility, cached rendering and campus silhouettes."""
+from graphics import renderer
+from config import INK
+from graphics.renderer import render_faces, visible_faces
+from world.buildings import building, roofline
+from world.geometry import Water, roof, tile, tint
+from world.layout import BUILDINGS, PALETTES
+from world.plants import bed
+from world.state import Campus
+from graphics import water as water_renderer
 import unittest
 from unittest.mock import patch
 
-import campus as c
-import visibility as vis
+
+from graphics import visibility as vis
+
+
+campus = Campus()
 
 
 class RenderingTests(unittest.TestCase):
     def test_ground_layers_preserve_paint_order(self):
-        with patch.object(c,"geometry",[]):
+        with patch.object(campus,"geometry",[]):
             for i in range(28):
-                c.tile(100,100,20,20,i)
-            layer = vis.cells(c.geometry,ground=True)
+                tile(campus, 100,100,20,20,i)
+            layer = vis.cells(campus.geometry,ground=True)
         ordered = []
         vis.paint_cells(((layer,layer),),(0,0,25),ordered,())
         self.assertEqual([round(color[2].value*255) for color,_ in ordered],list(range(28)))
@@ -25,61 +37,61 @@ class RenderingTests(unittest.TestCase):
         self.assertFalse(vis.hidden(((222,240),(-930,-910),(0,65)),eye,volumes))
 
     def test_stationary_cache_still_animates_water(self):
-        water = c.Water("lake")
+        water = Water("lake")
         vertices = ((777,-46,0),(780,-46,0),(780,-43,0),(777,-43,0))
         eye = (660,-39,25)
         def add_water(scene,position,result,*args,**options):
             result.append((water,vertices))
-        c.visible_faces.cache_clear()
-        self.addCleanup(c.visible_faces.cache_clear)
-        with patch.object(c,"horizon",None,create=True), patch.object(c,"water_visible",False), \
+        visible_faces.cache_clear()
+        self.addCleanup(visible_faces.cache_clear)
+        with patch.object(renderer,"horizon",None,create=True), patch.object(renderer,"water_visible",False), \
              patch.object(vis,"paint_cells",side_effect=add_water) as gather, \
-             patch.object(c,"glVertex3f") as vertex, patch.object(c,"glColor3f"):
+             patch.object(water_renderer,"glVertex3f") as vertex, patch.object(water_renderer,"glColor3f"):
             for time in (0,.4):
-                with patch.object(c,"water_time",time):
-                    c.render_faces(c.visible_faces(eye,0,0))
+                with patch.object(renderer,"water_time",time):
+                    render_faces(visible_faces(eye,0,0))
             self.assertEqual(gather.call_count,1)
             self.assertNotEqual(vertex.call_args_list[0],vertex.call_args_list[4])
-            c.visible_faces(eye,.2,0)
-            c.visible_faces((665,-39,25),.2,0)
+            visible_faces(eye,.2,0)
+            visible_faces((665,-39,25),.2,0)
             self.assertEqual(gather.call_count,3)
 
     def test_roof_profiles_are_distinct_at_both_distances(self):
         for distant in (True,False):
             profiles = set()
-            for name,b in c.BUILDINGS.items():
-                with patch.object(c,"geometry",[]), patch.object(c,"distant",distant):
-                    c.roofline(name,b,0,*c.PALETTES[name])
-                    heights = {round(point[2],2) for _,_,poly in c.geometry for point in poly}
+            for name,b in BUILDINGS.items():
+                with patch.object(campus,"geometry",[]), patch.object(campus,"distant",distant):
+                    roofline(campus, name,b,0,*PALETTES[name])
+                    heights = {round(point[2],2) for _,_,poly in campus.geometry for point in poly}
                     self.assertGreater(max(heights),20)
                     profiles.add(tuple(sorted(heights)))
             self.assertEqual(len(profiles),7)
 
     def test_bed_keeps_its_collision_footprint(self):
-        with patch.object(c,"geometry",[]), patch.object(c,"prop_boxes",[]):
-            c.bed(0,0)
-            self.assertEqual(c.prop_boxes,[(-32,32,-11.5,11.5)])
+        with patch.object(campus,"geometry",[]), patch.object(campus,"prop_boxes",[]):
+            bed(campus, 0,0)
+            self.assertEqual(campus.prop_boxes,[(-32,32,-11.5,11.5)])
             self.assertTrue(all(abs(x)<=32 and abs(y)<=11.5
-                                for _,_,poly in c.geometry for x,y,_ in poly))
+                                for _,_,poly in campus.geometry for x,y,_ in poly))
 
     def test_landmarks_keep_doors_and_glazing(self):
-        for name,b in c.BUILDINGS.items():
+        for name,b in BUILDINGS.items():
             for far in (False,True):
-                with self.subTest(name=name,far=far), patch.object(c,"geometry",[]), patch.object(c,"distant",far):
-                    c.building(name,b)
+                with self.subTest(name=name,far=far), patch.object(campus,"geometry",[]), patch.object(campus,"distant",far):
+                    building(campus, name,b)
                     _,front = b.entrance
-                    handles = [poly for _,rgb,poly in c.geometry if rgb==c.tint(0xf6b449,.87)]
+                    handles = [poly for _,rgb,poly in campus.geometry if rgb==tint(0xf6b449,.87)]
                     self.assertEqual(len(handles),2)
-                    windows = [poly for _,rgb,poly in c.geometry if callable(rgb)
+                    windows = [poly for _,rgb,poly in campus.geometry if callable(rgb)
                                and all(y==front for x,y,z in poly) and len(poly)==4
                                and max(v[2] for v in poly)-min(v[2] for v in poly)<=24]
                     self.assertGreaterEqual(len(windows),b.floors*6)
 
     def test_roof_has_visible_underside(self):
-        with patch.object(c,"geometry",[]):
-            c.roof(0,0,100,72,76,c.INK,31)
+        with patch.object(campus,"geometry",[]):
+            roof(campus, 0,0,100,72,76,INK,31)
             self.assertTrue(any(n[2]<0 and all(z==100 for x,y,z in poly)
-                                for n,_,poly in c.geometry))
+                                for n,_,poly in campus.geometry))
 
     def test_vertical_frustum_matches_projection(self):
         self.assertEqual(vis.VERTICAL_FOV,70)
