@@ -1,6 +1,6 @@
 # Probation — Game Design
 
-**Working design updated 17 December 2026.** This document captures the original cooperative concept and later approved changes. It replaces the obsolete lab-related parts of the earlier proposal. It is not a claim that these features are already implemented.
+**Working design updated 19 December 2026.** This document captures the original cooperative concept and later approved changes. It replaces the obsolete lab-related parts of the earlier proposal. Implementation status lives in TASKS.md.
 
 ## 1. Game concept
 
@@ -24,7 +24,7 @@ Agreed initial north-to-south map:
 
 The main gate connects to the entrance plaza. Walking paths connect the campus. Add perimeter walls, trees, benches, a fountain, grass and field markings/goalposts where appropriate. The computer lab has been removed entirely; its old footprint is green space, not a new mandatory gameplay building.
 
-The title screen leads to solo, host or join mode, each followed by student creation. The current hall defaults place female students outside Malancho Hall and male students outside Nikunjo Hall. The campus remains first person.
+The title screen leads to solo, host or join mode, each followed by student creation. The current hall defaults place female students outside Malancho Hall and male students outside Nikunjo Hall. The campus remains first person. A solo run adds three bot teammates so the team is four students. Bots follow the player between tasks, then split off to attend class and attempt the current objective under the same attendance and exam rules as a human teammate. Bots are solo-only.
 
 Approved Phase 1 interiors include Onnesha classrooms, Surjodoy faculty offices, the exam hall, Tripti cafeteria, Aysha Abed Library and both residence halls. Entrances connect to walkable floors with wall and furniture collision.
 
@@ -126,6 +126,7 @@ Track results per course and player. Use a provisional 50 percent pass mark and 
 | Input | Final action |
 |---|---|
 | WASD | Move |
+| Arrow keys | Rotate first-person view |
 | Mouse | Rotate first-person view |
 | Left Shift | Sprint |
 | E | Interact/pick up |
@@ -139,14 +140,27 @@ All controls must respect faculty-approved APIs. Document current template-compa
 
 ## 9. AI and multiplayer direction
 
-- Teachers: simple scripted patrols, field-of-view/distance checks, distraction and inspection states first. Use manageable state machines, not complex AI or pathfinding unless requested.
-- Students: ambient waypoint movement or idle activities. Prioritize believable population over complexity.
+- Teachers: simple scripted patrols, field-of-view/distance checks, distraction and inspection states first. Use manageable state machines, not complex AI or pathfinding unless requested. Detection is stricter than the first playable build: longer sight, a wider cone, faster suspicion gain and slower risk decay. Patrol, distraction, detention and proxy inspection stay in place.
+- Students: ambient waypoint movement with independent blink, breath, walk speed and pause. Looks are mixed and assigned by the host. Campus crowds stay modest: the original hall-front pair plus eight outdoor walkers, and two students on each student floor. Exam Hall stays teacher-only. Students and teachers are solid. The later arriver sidesteps or waits, then turns back. Students yield to teachers. NPCs never shove the player and wait in doorways.
+- Solo bots: three teammate students join a solo run. They follow between tasks, attend class, take and submit the break assignment, and sit the exam. They use the same attendance, knowledge, suspicion and detention rules as a human teammate.
+- Nearby detailed tree crowns sway. Trunks, distant trees, flowers, grass and architecture stay still.
+- Waiting students cycle talking, waving, looking around and sitting.
 - Approved LAN mode uses Python standard-library TCP sockets. The host controls the simulation for up to four students. Departing guests are removed and host departure ends play.
 - Separate gameplay logic from rendering, so future synchronization can reuse the same rules.
 
 ## 10. Design guardrails
 
 - Do not copy another game's assets, characters, room designs or exact levels. Use our original campus and cartoon style.
-- Do not add competitive game modes, shops, ID-card mechanics or other teammate-revision mechanics unless the user requests them later.
+- Do not add competitive game modes, shops, ID-card mechanics or other teammate-revision mechanics unless the user requests them later. Visible ranking uses existing CGPA and grades only. There is no sabotage score. Attendance, knowledge and cooperation stay the success path.
 - No computer lab, single-player restart or unapproved OpenGL functions.
 - Complete the current milestone in TASKS.md before expanding scope.
+
+## 11. Start, map and ranking
+
+After student creation, a short intro states where the player is, the current objective and the graduation/CGPA goal. Enter, E or click dismisses it, then the existing timer can run. There is still no gameplay restart. Keyboard movement, arrow look and action keys including E work without mouse capture. Looking ahead shows swinging hands while the player walks. Zone and event music follows the bundled soundtrack notes and stops when the session quits or the window closes. Matching cues from `probation-sfx` play for footsteps, doors, items, teachers, detention, dummy, assignment, Operation 100, books, exam ticks and UI. The fountain loop overlays near the fountain. You hear your own actions plus nearby world events.
+
+During play, Esc opens a dashboard with CGPA, both course grades, attendance, the current objective, day and timer, and a short controls list. Esc or Resume closes it. L or Leave opens Confirm / Cancel. Enter or click confirms Leave and returns only that player to the title screen. A guest leaves the LAN team; a host ends the session for everyone. The dashboard pauses only in solo. In LAN the world keeps running while the overlay is open.
+
+During play, a bottom-left campus plate shows buildings, paths, the fountain, the lake, the local player and heading. The next building is highlighted, a gold path leads to the red checkpoint, and a GO label names the destination. Inside any building, the map draws that floor’s rooms, the player and the objective marker. The HUD keeps the building and floor name visible. Stamina, risk and held-item bars sit at the bottom-right so the map can occupy the old corner.
+
+Results and the journal show rank from CGPA. Failure still changes results and does not instantly end the run.

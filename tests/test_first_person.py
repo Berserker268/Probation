@@ -5,7 +5,7 @@ from unittest.mock import patch
 from config import EYE_HEIGHT
 from entities.student import Student
 from graphics.camera import Camera
-from graphics.first_person import draw_body, step_pose
+from graphics.first_person import draw_body, hand_pose, step_pose
 from world.layout import DECK_HEIGHT, DECK_START, DECK_Y
 from world.state import Campus, solid_box
 
@@ -37,10 +37,13 @@ class FirstPersonTests(unittest.TestCase):
     def test_walking_and_stopping(self):
         self.camera.advance(self.campus,.08,0,0,1,0)
         self.assertNotEqual(step_pose(self.player,-1)[1],step_pose(self.player,1)[1])
+        self.assertNotEqual(hand_pose(self.player,-1)[1],hand_pose(self.player,1)[1])
+        walking = hand_pose(self.player,1)
         self.player.stop()
         for side in (-1,1):
             self.assertEqual(step_pose(self.player,side)[2],0)
         self.assertEqual(self.player.eye_height,EYE_HEIGHT)
+        self.assertNotEqual(hand_pose(self.player,1),walking)
 
     def test_selection_survives_reset_without_head_in_view(self):
         student = Student(skin=4,jacket=2)
@@ -48,6 +51,13 @@ class FirstPersonTests(unittest.TestCase):
         self.camera.reset()
         self.assertEqual(self.player.student,student)
         self.assertIsNot(self.player.student,student)
-        with patch("graphics.first_person.glBegin") as begin:
+        with patch("graphics.first_person.glBegin") as begin, \
+                patch("graphics.first_person.glEnd"), \
+                patch("graphics.first_person.glPushMatrix"), \
+                patch("graphics.first_person.glPopMatrix"), \
+                patch("graphics.first_person.glTranslatef"), \
+                patch("graphics.first_person.glRotatef"), \
+                patch("graphics.first_person.glVertex3f"), \
+                patch("graphics.first_person.color"):
             draw_body(self.camera)
-            begin.assert_not_called()
+            begin.assert_called()

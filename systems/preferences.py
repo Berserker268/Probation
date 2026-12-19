@@ -2,11 +2,16 @@
 from dataclasses import asdict, dataclass
 import json
 import os
+import sys
 from pathlib import Path
 
 from config import SENSITIVITY
 
-FILE = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Probation" / "settings.json"
+if sys.platform == "darwin":
+    ROOT = Path.home() / "Library" / "Application Support"
+else:
+    ROOT = Path(os.environ.get("LOCALAPPDATA", Path.home()))
+FILE = ROOT / "Probation" / "settings.json"
 
 
 @dataclass

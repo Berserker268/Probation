@@ -1,6 +1,7 @@
 """GLUT-facing controller for solo, host and guest sessions."""
 from time import perf_counter
 from ipaddress import IPv4Address
+from systems.controls import ARROW_PITCH, ARROW_YAW
 from systems.doors import interior
 from systems.lan import Host,join,ERRORS
 from systems.session import Session,Participant
@@ -15,8 +16,10 @@ class Play:
         self.address=self.error=""
         self.roster=[]
         self.aim=False
+        self.briefing=False
         self.motion=(0,0,False)
         self.last=self.sent=0
+        self.overlay=None
 
     def close(self):
         if self.host:
@@ -32,8 +35,14 @@ class Play:
             self.host=Host(self.game)
             self.mode="host"
         else:
+            from systems.patrol import mixed_look
+            for pid in (1,2,3):
+                bot=Participant(pid,mixed_look(40+pid))
+                bot.bot=True
+                self.game.players[pid]=bot
             self.mode="play"
             self.view=snapshot(self.game,self.user)
+            self.briefing=True
         self.last=perf_counter()
 
     def menu(self,k,creator,camera):
@@ -57,6 +66,7 @@ class Play:
             self.last=perf_counter()
             creator.active=False
             self.view=snapshot(self.game,self.user)
+            self.briefing=True
 
     def rows(self):
         if self.mode=="join":
@@ -78,7 +88,28 @@ class Play:
             self.mode="lost"
             self.error="SESSION ENDED"
 
+    def overlay_key(self,k):
+        if k in ("resume",) or (k=="\x1b" and self.overlay=="dash"):
+            self.overlay=None
+            return None
+        if k=="\x1b" and self.overlay=="confirm":
+            self.overlay="dash"
+            return None
+        if k=="\x1b" and not self.overlay:
+            self.overlay="dash"
+            return None
+        if k in ("l","leave") and self.overlay!="confirm":
+            self.overlay="confirm"
+            return None
+        if self.overlay=="confirm" and k in ("\r","confirm"):
+            return "leave"
+        if self.overlay=="confirm" and k=="cancel":
+            self.overlay="dash"
+        return None
+
     def key(self,k):
+        if self.overlay:
+            return
         if self.link:
             self.send({"key":k})
         elif self.user:
@@ -102,7 +133,10 @@ class Play:
                 p.seated=data['seated']
                 p.x,p.y,p.phase,p.stride,p.strafe=x,y,phase,stride,strafe
                 self.view=data
+                self.view["overlay"]=self.overlay
                 creator.active=False
+                if self.mode!="play":
+                    self.briefing=True
                 self.mode="play"
         except ERRORS+(IndexError,AttributeError):
             self.link.sock.close()
@@ -126,9 +160,33 @@ class Play:
             controls.release()
         if self.mode!="play":
             return broadcast
-        if sample:
-            _,dx,dy,f,r=sample
+        if self.briefing:
+            self.motion=0,0,False
+            if self.user:
+                self.user.motion=self.motion
+            if self.host:
+                self.game.tick(dt)
+            if self.game and not self.link:
+                self.view=snapshot(self.game,self.user)
+                self.view["overlay"]=self.overlay
+            return True
+        if self.overlay and not self.host and not self.link:
+            self.motion=0,0,False
+            if self.user:
+                self.user.motion=self.motion
+            if self.game:
+                self.view=snapshot(self.game,self.user)
+                self.view["overlay"]=self.overlay
+            return True
+        if self.overlay:
+            self.motion=0,0,False
+        elif sample:
+            _,dx,dy,f,r=sample[:5]
+            look_x,look_y=sample[5:] if len(sample)>5 else (0,0)
             creator.prefs.look(camera,dx,dy)
+            camera.heading=(camera.heading+look_x*ARROW_YAW*sample[0])%360
+            pitch=camera.pitch+look_y*ARROW_PITCH*sample[0]*(-1 if creator.prefs.invert else 1)
+            camera.pitch=max(-89,min(85,pitch))
             self.motion=f,r,controls.shift()
         elif controls.center is None:
             self.motion=0,0,False
@@ -139,7 +197,10 @@ class Play:
         elif self.game:
             self.user.aim=self.aim
             self.user.motion=motion
-            if self.host or controls.center is not None:
+            if self.host or sample or controls.center is not None:
                 self.game.tick(dt)
             self.view=snapshot(self.game,self.user)
+            self.view["overlay"]=self.overlay
+        elif self.view:
+            self.view["overlay"]=self.overlay
         return broadcast or bool(sample and any(sample[1:]))

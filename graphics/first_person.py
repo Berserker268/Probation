@@ -66,9 +66,21 @@ def leg(player,side,skin):
           (12,side*1.46,-4.35,2.04,2.34,SHORTS)])
 
 
+def arm_swing(player, side):
+    """Opposite arm leads as the same-side foot steps back."""
+    gait = player.stride if abs(player.stride)>.04 else .55*hypot(player.stride, player.strafe)
+    return -side*sin(player.phase)*gait
+
+
+def hand_pose(player, side):
+    swing = arm_swing(player, side)
+    bob = .18*hypot(player.stride, player.strafe)*sin(player.phase*2)
+    return side*3.15, 5.4+2.2*swing, 21.6+bob+.35*swing
+
+
 def arm(player,side,skin,jacket):
     # Opposite arm swings forward as the same-side foot travels back.
-    swing = -side*sin(player.phase)*player.stride
+    swing = arm_swing(player, side)
     x,y = side*5.1,.22+2.15*swing
     for finger in (-1,0,1):
         u = x+.52*finger
@@ -88,10 +100,36 @@ def arm(player,side,skin,jacket):
           (10.6,thumb,y+.28,.4,.44,skin),(10.94,thumb,y,.08,.08,skin)])
 
 
-def draw_body(camera):
-    if camera.pitch > -32:
-        return
+def draw_hands(camera):
+    """Keep swinging hands in the lower view while walking and looking ahead."""
     player = camera.player
+    jacket = JACKETS[player.student.jacket]
+    skin = SKIN[player.student.skin]
+    glPushMatrix()
+    glTranslatef(player.x, player.y, player.ground)
+    glRotatef(-camera.heading, 0, 0, 1)
+    glBegin(GL_QUADS)
+    for side in (-1, 1):
+        x, y, z = hand_pose(player, side)
+        swing = arm_swing(player, side)
+        loft([(z-1.05, x, y, .78, .68, skin),
+              (z-.25, x, y, 1.02, .86, skin),
+              (z+.7, x, y-.12, .96, .82, skin),
+              (z+1.7, x, y-1.05+swing*.4, 1.12, 1.04, jacket),
+              (z+2.35, side*2.85, 3.15, 1.22, 1.26, jacket)])
+        thumb = x-side*.7
+        loft([(z-.2, thumb, y+.38, .16, .18, skin),
+              (z+.45, thumb, y+.38, .42, .46, skin),
+              (z+1.05, thumb, y+.18, .12, .12, skin)])
+    glEnd()
+    glPopMatrix()
+
+
+def draw_body(camera):
+    player = camera.player
+    if camera.pitch > -32:
+        draw_hands(camera)
+        return
     jacket = JACKETS[player.student.jacket]
     skin = SKIN[player.student.skin]
     glPushMatrix()

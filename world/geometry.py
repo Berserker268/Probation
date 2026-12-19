@@ -16,8 +16,21 @@ class Water:
     direction: float = 0
 
 
+@dataclass(frozen=True)
+class Sway:
+    x: float
+    y: float
+    phase: float
+    base: float
+    paint: object
+
+
+def animated(color):
+    return isinstance(color, (Water, Sway))
+
+
 def face(campus, color, a, b, c, d, light=1):
-    rgb = color if callable(color) or isinstance(color,Water) else tint(color,light)
+    rgb = color if callable(color) or animated(color) else tint(color,light)
     poly = list(dict.fromkeys((a,b,c,d)))
     if len(poly) >= 3:
         normal = visibility.plane(poly)
@@ -75,7 +88,7 @@ def taper(campus, x, y, z, r, top, h, color, count=10):
     def curved(u,v,k):
         radius = max(.01,r+(top-r)*(k-z)/h)
         return tint(color,.81-.14*(u-x)/radius-.12*(v-y)/radius)
-    side = curved if r >= 5 and not campus.distant and not isinstance(color,Water) else color
+    side = curved if r >= 5 and not campus.distant and not animated(color) else color
     ring(campus, x,y,z,0,r,color,count)
     for i in range(count):
         face(campus, side, point(i,r,z), point(i+1,r,z), point(i+1,top,z+h),

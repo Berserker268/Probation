@@ -40,6 +40,8 @@ class CreatorTests(unittest.TestCase):
                 self.assertEqual(c.creator.student.jacket,4)
                 self.assertEqual((c.camera.x,c.camera.y),c.hall_spawn(gender)[:2])
                 c.mouse(0,0,100,100)
+                self.assertFalse(c.play.briefing)
+                c.mouse(0,0,100,100)
                 controls.capture.assert_called_once()
 
     def test_drag_wraps_and_release_stops_rotation(self):

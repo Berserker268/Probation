@@ -1,27 +1,30 @@
 """Trees, flowers, grasses and planters."""
 from config import CREAM, GRASS, STONE, TRUNK_RADIUS, WOOD
 from math import cos, hypot, sin, tau
-from world.geometry import box, face, tile, tint
+from world.geometry import Sway, box, face, tile, tint
 from world.state import solid_box
 
 
-def limb(campus, start, end, base, tip, count=6):
+def limb(campus, start, end, base, tip, count=6, sway=None):
     """Tapered bark with parallel cross sections, angled toward a branch tip."""
     for i in range(count):
         a,b = tau*i/count,tau*(i+1)/count
         def vertex(origin,r,angle):
             return origin[0]+r*cos(angle),origin[1]+r*sin(angle),origin[2]
         light = .83-.15*cos(a)-.12*sin(a)+.05*cos(4*a)
-        face(campus, 0x78543e,vertex(start,base,a),vertex(start,base,b),
-             vertex(end,tip,b),vertex(end,tip,a),light)
+        paint = tint(0x78543e, light)
+        material = Sway(sway.x, sway.y, sway.phase, sway.base, paint) if sway else 0x78543e
+        face(campus, material,vertex(start,base,a),vertex(start,base,b),
+             vertex(end,tip,b),vertex(end,tip,a), 1 if sway else light)
 
 
-def foliage(campus, x,y,z,width,height,color,seed,profile,sides):
+def foliage(campus, x,y,z,width,height,color,seed,profile,sides,sway=None):
     """Build a lobed crown or a skirt of needles around an off-centre tip."""
     def shade(u,v,k):
         a,b,c = (u-x)/width,(v-y)/width,(k-z)/height
         light = .54+.61*c-.22*a-.14*b
         return tint(color,light+.085*sin(.31*u+.13*v+.22*k))
+    paint = Sway(sway.x, sway.y, sway.phase, sway.base, shade) if sway else shade
     def vertex(i,level):
         t,spread = level
         a = tau*(i%sides)/sides+seed
@@ -30,7 +33,7 @@ def foliage(campus, x,y,z,width,height,color,seed,profile,sides):
                 y+.94*radius*sin(a)+.13*width*t*sin(seed),z+height*t)
     for low,high in zip(profile,profile[1:]):
         for i in range(sides):
-            face(campus, shade,vertex(i,low),vertex(i+1,low),
+            face(campus, paint,vertex(i,low),vertex(i+1,low),
                  vertex(i+1,high),vertex(i,high))
 
 
@@ -46,16 +49,17 @@ def tree(campus, x, y, pine=False, size=1):
                 0x386e55 if pine else color,seed,profile,6)
         return
     campus.tree_sites.append((x,y,r))
+    sway = Sway(x, y, seed, 18, None)
     # Keep the trunk upright at eye level so its original collision still fits.
     fork = (x,y,.84*r)
     limb(campus, (x,y,0),(x,y,7),TRUNK_RADIUS,4.7,8)
     limb(campus, (x,y,7),fork,4.7,3.5,8)
     if pine:
-        limb(campus, fork,(x,y,1.55*r),3.5,2)
+        limb(campus, fork,(x,y,1.55*r),3.5,2, sway=sway)
         for i in range(4):
             foliage(campus, x,y,.75*r+i*.47*height,r*(1-.16*i),height*1.21,
                     (0x285840,0x31694d,0x387653,0x49855e)[i],seed+i*1.2,
-                    [(0,0),(.13,1),(.52,.58),(1,0)],8)
+                    [(0,0),(.13,1),(.52,.58),(1,0)],8, sway)
         return
     # Forked limbs support staggered masses of leaves instead of one solid crown.
     profile = [(0,0),(.32,1),(.77,.84),(1,0)]
@@ -63,10 +67,10 @@ def tree(campus, x, y, pine=False, size=1):
         angle = seed+i*tau/3
         u,v = x+.60*r*cos(angle),y+.60*r*sin(angle)
         base = r*(1.03+.11*cos(angle*2))
-        limb(campus, fork,(u,v,base+.39*r),2.45,1.15,5)
-        foliage(campus, u,v,base,r*(.55+.05*sin(angle)),height*1.10,color,angle,profile,6)
-    limb(campus, fork,(x,y,1.98*r),3.4,1.6)
-    foliage(campus, x,y,1.72*r,.80*r,height*1.22,color,seed+.8,profile,8)
+        limb(campus, fork,(u,v,base+.39*r),2.45,1.15,5, sway=sway)
+        foliage(campus, u,v,base,r*(.55+.05*sin(angle)),height*1.10,color,angle,profile,6, sway)
+    limb(campus, fork,(x,y,1.98*r),3.4,1.6, sway=sway)
+    foliage(campus, x,y,1.72*r,.80*r,height*1.22,color,seed+.8,profile,8, sway)
 
 
 BLOOMS = (

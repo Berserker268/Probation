@@ -10,8 +10,11 @@ from graphics.camera import Camera
 from graphics.viewport import Viewport
 from graphics.creator import Creator
 from systems.controls import Controls
+from systems.music import Music
 from systems.play import Play
+from systems.sfx import Sfx
 from time import sleep, perf_counter
+import os
 from graphics.landing import pick
 from world.layout import hall_spawn
 
@@ -19,6 +22,9 @@ from world.state import Campus
 
 
 controls = None
+music = None
+sfx = None
+_seen_window = False
 viewport = Viewport()
 campus = Campus()
 camera = Camera()
@@ -42,6 +48,10 @@ def choose(mode):
         return
     creator.hover=None
     if mode=="quit":
+        if music:
+            music.close()
+        if sfx:
+            sfx.close()
         controls.request_close()
         return
     if mode in ("settings","exit"):
@@ -54,6 +64,18 @@ def choose(mode):
     else:
         creator.prefs.adjust(mode)
         creator.save_failed=not creator.prefs.save()
+    glutPostRedisplay()
+
+
+def leave_to_title():
+    play.close()
+    creator.landing = True
+    creator.active = True
+    creator.page = "title"
+    creator.drag = None
+    creator.choice = None
+    if controls:
+        controls.release()
     glutPostRedisplay()
 
 
@@ -83,8 +105,20 @@ def special_key(key,x,y):
         glutPostRedisplay()
 
 
+def dispatch(k, source="glut"):
+    down = getattr(controls, "_down", None)
+    if isinstance(down, set):
+        if source == "glut" and k in down:
+            return
+        down.add(k)
+    keyboard_action(k)
+
+
 def keyboard(key,x,y):
-    k=key.decode("ascii","ignore").lower()
+    dispatch(key.decode("ascii","ignore").lower(), "glut")
+
+
+def keyboard_action(k):
     if creator.landing:
         shortcuts={
             "title":{"h":"host","j":"join","\r":"solo","s":"settings","\x1b":"exit"},
@@ -101,6 +135,19 @@ def keyboard(key,x,y):
             creator.drag=None
         elif k=="\r":
             confirm()
+    elif play.briefing:
+        if k in ("\r","e"):
+            play.briefing=False
+            if k=="e":
+                play.key(k)
+        elif k=="\x1b":
+            controls.release()
+    elif play.mode=="play" and (play.overlay or k in ("\x1b","l")):
+        if k=="\x1b":
+            controls.release()
+        if play.overlay_key(k)=="leave":
+            leave_to_title()
+            return
     elif k=="\x1b":
         controls.release()
     else:
@@ -114,6 +161,18 @@ def mouse(button, state, x, y):
             choose(pick(*viewport.menu_point(x,y),creator.page,viewport))
         return
     if creator.active and (play.mode!="creator" or play.error):
+        return
+    if play.briefing and button==0 and state==0:
+        play.briefing=False
+        glutPostRedisplay()
+        return
+    if play.view and play.overlay and button==0 and state==0:
+        from graphics.play import dash_pick
+        hit=dash_pick(*viewport.menu_point(x,y), play.overlay)
+        if hit and play.overlay_key(hit)=="leave":
+            leave_to_title()
+        else:
+            glutPostRedisplay()
         return
     if not creator.active and isinstance(controls.center,tuple):
         if button==0:
@@ -135,6 +194,26 @@ def mouse(button, state, x, y):
 
 
 def idle():
+    global _seen_window
+    if controls and hasattr(controls, "alive"):
+        state = controls.alive()
+        if state:
+            _seen_window = True
+        elif _seen_window and state is not None and not state:
+            if music:
+                music.close()
+            if sfx:
+                sfx.close()
+            os._exit(0)
+    if music:
+        music.update(play, creator)
+    if sfx:
+        sfx.update(play, creator)
+    if controls and hasattr(controls, "taps"):
+        taps = controls.taps()
+        if isinstance(taps, (tuple, list)):
+            for tap in taps:
+                dispatch(tap, "poll")
     if creator.landing:
         point=controls.pointer()
         hover=pick(*viewport.menu_point(*point),creator.page,viewport) if point else None
@@ -180,15 +259,30 @@ def display():
 
 
 def main():
-    global controls
+    global controls, music, sfx
     renderer.prepare(campus)
     glutInit()
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH)
     glutInitWindowSize(viewport.width, viewport.height)
-    glutCreateWindow(b"Probation | Click to look | Esc to release")
+    glutCreateWindow(b"Probation | Arrows look | WASD move | Esc to release")
     glutDisplayFunc(display)
     glutKeyboardFunc(keyboard)
     controls = Controls()
+    music = Music()
+    sfx = Sfx()
+    try:
+        import signal
+        def _stop_audio(signum, frame):
+            music.close()
+            if sfx:
+                sfx.close()
+            os._exit(0)
+        signal.signal(signal.SIGINT, _stop_audio)
+        signal.signal(signal.SIGTERM, _stop_audio)
+        if hasattr(signal, "SIGHUP"):
+            signal.signal(signal.SIGHUP, _stop_audio)
+    except (ValueError, OSError):
+        pass
     glutSpecialFunc(special_key)
     controls.toggle_fullscreen()
     glutMouseFunc(mouse)
@@ -198,6 +292,10 @@ def main():
     finally:
         play.close()
         controls.release()
+        if music:
+            music.close()
+        if sfx:
+            sfx.close()
 
 
 if __name__ == "__main__":

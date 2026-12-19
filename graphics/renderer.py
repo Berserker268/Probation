@@ -12,7 +12,9 @@ from functools import lru_cache
 from graphics import visibility, play as gameplay
 from graphics.first_person import draw_body
 from graphics.indoor import indoor_faces, navigation
+from graphics.trees import draw_sway
 from graphics.water import draw_water
+from world.geometry import Sway
 from math import cos, exp, radians, sin, tau
 from time import perf_counter
 from world.campus import draw_campus
@@ -32,6 +34,12 @@ def render_faces(faces):
         if isinstance(rgb,Water):
             water_visible = True
             draw_water(rgb,poly,water_time)
+            last = None
+            continue
+        if isinstance(rgb,tuple) and rgb and isinstance(rgb[0], Sway):
+            sway, colours = rgb
+            eye = getattr(render_faces, "eye", (0,0,25))
+            draw_sway(sway, colours, poly, water_time, eye, getattr(render_faces, "sway", False))
             last = None
             continue
         a,b,c,d = poly
@@ -146,6 +154,8 @@ def display(camera, creator, viewport,play=None):
     gluLookAt(*eye,eye[0]+sin(a)*cos(p),eye[1]+cos(a)*cos(p),eye[2]+sin(p),0,0,1)
     glBegin(GL_QUADS)
     room = None if creator.landing else camera.player.room
+    render_faces.eye = eye
+    render_faces.sway = bool(play and play.view) and not creator.landing
     if room is None:
         render_faces(visible_faces(eye,a,p,viewport.aspect))
     else:
@@ -161,6 +171,10 @@ def display(camera, creator, viewport,play=None):
     draw_body(camera)
     if play and play.view:
         gameplay.hud(viewport,play.view,camera.heading)
+        if play.briefing:
+            gameplay.briefing(viewport,play.view)
+        elif play.view.get("overlay"):
+            gameplay.dashboard(viewport,play.view)
     else:
         navigation(camera.player,viewport)
     glutSwapBuffers()
@@ -172,7 +186,8 @@ def can_face_camera(item):
     (a,b,c,d),material,_ = item
     # Retain horizontal faces visible from either deck or ground during a step.
     eye = EYE_HEIGHT + (DECK_HEIGHT+.12 if c>0 else -.12)
-    return a!=0 or b!=0 or c*eye+d>=0 or isinstance(material,Water)
+    sway = isinstance(material, Sway) or (isinstance(material, tuple) and material and type(material[0]).__name__=="Sway")
+    return a!=0 or b!=0 or c*eye+d>=0 or isinstance(material,Water) or sway
 
 
 def prepare_map(campus):

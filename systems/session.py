@@ -22,6 +22,9 @@ class Participant:
         self.item=self.message=""
         self.paper=None
         self.motion=(0,0,False)
+        self.bot=False
+        self.path=[]
+        self.goal=None
 
     def stand(self):
         p=self.camera.player
@@ -32,10 +35,10 @@ class Participant:
     def tell(self,msg):
         self.message,self.notice=msg,3
 
-    def update(self,campus,dt):
+    def update(self,campus,dt,blockers=()):
         for field in ("detention","notice","noise"):
             setattr(self,field,max(0,getattr(self,field)-dt))
-        self.suspicion=max(0,self.suspicion-dt*6)
+        self.suspicion=max(0,self.suspicion-dt*4.2)
         f,r,shift=self.motion
         p=self.camera.player
         if self.detention or self.paper and self.paper.seated:
@@ -47,7 +50,7 @@ class Participant:
         self.stamina=min(100,max(0,self.stamina+dt*(-17 if p.sprinting else 9)))
         if not self.stamina:
             self.exhausted=True
-        p.move(campus,dt,self.camera.heading,f,r)
+        p.move(campus,dt,self.camera.heading,f,r,blockers)
 
 
 class Session:
@@ -99,7 +102,7 @@ class Session:
     def risky(self,u):
         p=u.camera.player
         if any(a.sees(p.room,pos(p)) for a in self.teachers(p)):
-            u.suspicion+=60
+            u.suspicion+=72
             if u.suspicion>=100:
                 u.suspicion=0
                 u.detention=DETENTION
@@ -209,7 +212,6 @@ class Session:
         self.projectiles(dt)
         active={}
         for u in self.players.values():
-            u.update(self.campus,dt)
             p=u.camera.player
             active[zone(p)]=p.room
             self.people(p)
@@ -217,13 +219,24 @@ class Session:
             from systems.doors import interior
             active["academic",0]=interior("academic",0)
         for area,room in active.items():
-            for actor in self.crowds[area]:
-                actor.tick(room,dt)
+            crowd=self.crowds[area]
+            world=room or self.campus
+            occupants=[u.camera.player for u in self.players.values() if zone(u.camera.player)==area]
+            for actor in crowd:
+                actor.tick(world,dt,crowd,occupants)
                 if area==("academic",0) and actor.role=="teacher":
                     for pid,chair in list(self.proxies.items()):
                         if dist(actor.pos,chair)<48 and actor.sees(room,chair):
                             self.players[pid].tell("DUMMY FOUND")
                             del self.proxies[pid]
+        from systems.bots import steer
+        for u in self.players.values():
+            if u.bot:
+                steer(self,u)
+        for u in self.players.values():
+            p=u.camera.player
+            blockers=tuple(actor.pos for actor in self.people(p))
+            u.update(self.campus,dt,blockers)
         self.remaining-=dt
         if self.remaining<=0:
             self.advance()

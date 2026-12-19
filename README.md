@@ -2,16 +2,17 @@
 
 ![Probation campus plan](campus_layout.svg)
 
-Install PyOpenGL with `python -m pip install PyOpenGL`. Run `python main.py` with PyOpenGL and GLUT. On the title screen choose Play Solo (Enter), Host LAN (H) or Join LAN (J), then create your student. Click the swatches and hairstyle buttons, hold the left mouse button over the preview and drag horizontally to rotate through 360 degrees (or use the arrows), and switch between portrait and full body. Confirm with the gold button or Enter. Esc returns to the title screen. The game starts in borderless fullscreen on Windows. Press F11 to switch to a resizable window or back to fullscreen.
+Install PyOpenGL with `python -m pip install PyOpenGL`. Run `python main.py` with PyOpenGL and GLUT on Windows or macOS. On the title screen choose Play Solo (Enter), Host LAN (H) or Join LAN (J), then create your student. After creation, a short intro names the hall, the next objective and the CGPA goal. Press Enter, E or click to start. Click the swatches and hairstyle buttons, hold the left mouse button over the preview and drag horizontally to rotate through 360 degrees (or use the arrows), and switch between portrait and full body. Confirm with the gold button or Enter. Esc returns to the title screen. The game starts in borderless fullscreen. Press F11 to switch to a resizable window or back to fullscreen.
 
-On the title screen, S opens Settings. Use the arrows to adjust mouse sensitivity and vertical field of view. Toggle Invert Y to reverse vertical mouse look. R restores the defaults of 1x speed, 70 degrees and normal look. Preferences save automatically to `%LOCALAPPDATA%\Probation\settings.json` on this PC. Esc returns to the title. From the title choose Exit or press Esc, then Y to confirm or Esc to cancel.
+On the title screen, S opens Settings. Use the arrows to adjust mouse sensitivity and vertical field of view. Toggle Invert Y to reverse vertical mouse look. R restores the defaults of 1x speed, 70 degrees and normal look. Preferences save automatically to `%LOCALAPPDATA%\Probation\settings.json` on Windows and `~/Library/Application Support/Probation/settings.json` on macOS. Esc returns to the title. From the title choose Exit or press Esc, then Y to confirm or Esc to cancel.
 
-On Windows, click inside the preview to start. Press Esc to release the pointer before moving the window. Switching apps releases it too. Click again to resume.
+WASD, the arrow keys, E and the other action keys work as soon as the campus is focused. Click to capture the mouse if you also want pointer look. Press Esc to open the dashboard and release the pointer. Switching apps releases the pointer too. Click again to recapture. Approach the centre of a front door until the ENTER prompt appears, then press E.
 
 | Input | Camera |
 | --- | --- |
 | Hold W / S | Forward / back |
 | Hold A / D | Strafe left / right |
+| Hold arrow keys | Turn and look up or down |
 | Mouse | Turn and look up or down |
 | E | Use the nearby door, seat, item or desk |
 | Left Shift | Sprint while moving |
@@ -22,17 +23,18 @@ On Windows, click inside the preview to start. Press Esc to release the pointer 
 | 1 / 2 / 3 | Mark the current exam question |
 | Q / R | Browse previous / next question |
 | G / X | Pass a known answer to seated teammates / submit paper |
-| Esc | Release mouse and pause navigation |
+| Esc | Open or close the CGPA dashboard; Resume also closes it |
+| L | Open Leave confirm from play or the dashboard |
 
 ## Play solo or on a trusted LAN
 
-Choose Host LAN on one PC and Join LAN on the others. Confirm your student on each PC. Guests then type the host's LAN IPv4 address and press Enter. Wait for the lobby count, then press Enter on the host. Click the game window to capture movement. Solo time pauses on release. LAN time continues. Use the same build on every PC.
+Choose Host LAN on one PC and Join LAN on the others. Confirm your student on each PC. Guests then type the host's LAN IPv4 address and press Enter. Wait for the lobby count, then press Enter on the host. Keyboard movement and arrow look work without capturing the mouse. Click the game window if you also want pointer look. Solo time pauses when the window is unfocused or the dashboard is open. LAN time continues. Use the same build on every PC. A solo run adds three bot teammates. They follow you between tasks, then attend class and attempt the current objective.
 
 The host listens on TCP 42370 with up to three guests. Only use a trusted private network. The protocol has no authentication or encryption. There is no late joining, reconnection or host migration. Guests leave by closing the window. Closing the host ends the session. Start a fresh lobby for another term.
 
 ## First day
 
-Follow the HUD arrows to Onnesha. On the ground floor, go left for Art or right for Math. Press E by a chair during that class. Press P before checking in to proxy an absent teammate or yourself. A teacher can discover the dummy before the class ends. Teachers wear dark jackets with a red marker. A second suspicious attempt before risk falls can cost your item and five seconds of detention.
+Follow the HUD arrows to Onnesha. The bottom-left map labels GO ONNESHA, draws a gold path to the red destination marker, and marks the entrance. You start at your residence hall, so walk to the academic entrance until the ENTER Onnesha prompt appears, then press E. On the ground floor, go left for Art or right for Math. Press E by a chair during that class. Press P before checking in to proxy an absent teammate or yourself. A teacher can discover the dummy before the class ends. Teachers wear dark jackets with a red marker. A second suspicious attempt before risk falls can cost your item and five seconds of detention.
 
 During breaks, visit Surjodoy. Take a file from the left office and submit at a teacher desk in Onnesha for shared assignment credit. Repeat for the other course. The right office edits recorded attendance only. Whistle or throw a prop to divert staff. Get food and stamina at Tripti or a paper ball at the library returns desk.
 
@@ -42,9 +44,17 @@ Exams use the first row inside the ground-floor exam hall. Count seats from the 
 
 `systems/term.py` holds course, grading and paper rules. `session.py`, `actions.py` and `patrol.py` resolve the host simulation. `systems/play.py` handles lobby and input. `lan.py` transports JSON commands and private `view.py` snapshots. `graphics/play.py` draws the HUD and actors. Solo uses the same simulation without listening on a port.
 
-Indoor actors use short grid routes. Exterior students follow fixed paths. Actors are passable. Simplified sight tests and painter ordering can show actors over furniture. Throws use an approximate arc. Guests use snapshot positions, so latency can cause visible steps. Multi-PC performance and physical input still need playtesting.
+Indoor actors use short grid routes. Exterior students follow short collision-checked paths. Students and teachers block the player and each other. The later arriver sidesteps or waits, then turns back. Students yield to teachers. NPCs wait in doorways and never shove the player. Each ambient body has its own idle clock, walk speed, pause and host-assigned look. Waiting students talk, wave, look around or sit. Nearby detailed tree crowns sway; trunks and distant trees stay still. Simplified sight tests and painter ordering can show actors over furniture. Throws use an approximate arc. Guests use snapshot positions, so latency can cause visible steps. Multi-PC performance and physical input still need playtesting.
 
-The camera can cross the gate in either direction. The porch curb and campus perimeter stop movement. The camera slides along building exteriors and around tree trunks. Approach the centre of the front doors until the E prompt appears. The fountain rim, furniture, lamps, planters, rocks, rails, fence, posts and bleachers also block movement. Steps and the wooden deck remain walkable. The camera stops at the deck tip and slides along the shore instead of crossing the lake.
+The bottom-left plate is a campus map with the local heading, a GO label for the next building, a gold path, and a red marker for the next objective checkpoint. Inside a building the plate draws that floor’s rooms, your position and the objective marker. The HUD title keeps the building and floor name visible. Rank uses CGPA only.
+
+During play, Esc opens a dashboard with CGPA, both course grades, attendance, the current objective, day and timer, and a short controls list. Esc or Resume closes it. L or Leave asks you to confirm, then returns you to the title screen.
+
+The camera can cross the gate in either direction. The porch curb and campus perimeter stop movement. The camera slides along building exteriors and around tree trunks. Approach the centre of the front doors until the E prompt appears. Looking ahead shows the local student's swinging hands while walking; looking down still shows the full body. The fountain rim, furniture, lamps, planters, rocks, rails, fence, posts and bleachers also block movement. Steps and the wooden deck remain walkable. The camera stops at the deck tip and slides along the shore instead of crossing the lake.
+
+Soundtrack loops follow the notes in `probation-music 3/music-notes.md`. Title and student creation use `01-title-screen`. Residence halls, the gate plaza, fountain court, park, sports ground, Onnesha, Surjodoy, the exam hall, library and Tripti each have their own loop. The exam hall switches to the urgent variant in the last 30 seconds. A caught sting plays into the detention loop. Graduation plays the pass or course-fail sting. Playback uses the WAV files in `probation-music` and `probation-music 2` through `afplay` on macOS and Windows MCI so cues can overlap the loop. Quitting, closing the window, or using macOS Quit stops the soundtrack.
+
+Sound effects follow `probation-sfx/sfx-notes.md`. Footsteps, doors, items, teachers, detention, the dummy, assignment files, Operation 100, books, the urgent exam tick and UI clicks play on the matching events. The fountain loop overlays near the fountain. You hear your own actions plus nearby doors, teachers, the fountain and teammates. Quitting also stops these cues.
 
 ### Student creation
 
@@ -68,7 +78,7 @@ The player owns the collision footprint, position and velocity. Actual travel dr
 
 ## Source guide
 
-Run `python main.py` on Windows. The map is assembled by `world/campus.py`.
+Run `python main.py` on Windows or macOS. The map is assembled by `world/campus.py`.
 
 | To change | Start here |
 | --- | --- |
@@ -80,8 +90,9 @@ Run `python main.py` on Windows. The map is assembled by `world/campus.py`.
 | Outdoor details | `world/grounds.py`, `world/plants.py`, `world/furniture.py`, `world/lake.py`, `world/fountain.py` |
 | Local player, walking and visible body | `entities/player.py`, `graphics/first_person.py` |
 | Student choices, menu and character mesh | `entities/student.py`, `graphics/creator.py`, `graphics/character.py`, `graphics/palette.py` |
-| Windows input, camera movement and collision | `systems/controls.py`, `graphics/camera.py`, `systems/collision.py` |
-| Drawing, visibility and animated water | `graphics/renderer.py`, `graphics/visibility.py`, `graphics/water.py` |
+| Window input, camera movement and collision | `systems/controls.py`, `graphics/camera.py`, `systems/collision.py` |
+| Drawing, visibility, water, tree sway and the campus map | `graphics/renderer.py`, `graphics/visibility.py`, `graphics/water.py`, `graphics/trees.py`, `graphics/minimap.py` |
+| Crowd collision | `systems/crowd.py` |
 
 Map builders receive the same Campus instance. The renderer builds detailed and simplified geometry in two passes. Register collision shapes only in the detailed pass. Building.entrance returns the south door centre. Leave room for steps extending 36 units south.
 
@@ -93,7 +104,7 @@ The lake boundary uses the same 36 edges as the rendered water. Two crossing wav
 
 The fountain keeps eight tapered jets at both distances. Pressure changes travel along each arc. Nearby impacts produce foam, small ballistic droplets and expanding rings. The renderer animates water vertices and highlights from elapsed time without rebuilding campus geometry. Water is sorted using the resting shape, so overlaps may be approximate.
 
-Nearby trees use tapered limbs and shaded clusters of leaves or overlapping pine tiers. Each location determines its shape and colour, so the trees stay consistent across runs. Distant trees use simplified geometry.
+Nearby trees use tapered limbs and shaded clusters of leaves or overlapping pine tiers. Each location determines its shape and colour, so the trees stay consistent across runs. Distant trees use simplified geometry. During gameplay, detailed crowns within 605 units sway from a per-tree phase. Trunks stay aligned with collision. Crown motion is applied at draw time, so moving overlaps stay approximate without depth testing.
 
 Building rectangles come from BUILDINGS and the entrance projections in building_bounds(). Tree collisions use trunk circles from the detailed scene. bounded_step() subdivides movement to prevent skipping obstacles. CLEARANCE controls the camera margin. solid_box() and solid_circle() register prop footprints during the detailed scene build. Run `python -B -m unittest discover -v` for headless collision checks.
 
@@ -116,3 +127,15 @@ Press E at the front entrance. Walk through open room doorways using WASD. Turn 
 - The exam hall has two seating floors. Nikunjo and Malancho each have three floors with a lounge and two bedrooms per floor.
 
 `systems/doors.py` switches between the campus and local floor coordinates. `world/rooms.py` builds walls, signs and doorways. `world/teaching.py` and `world/commons.py` use `world/room_furniture.py` to furnish rooms. Walls and furniture use the existing collision system. `graphics/indoor.py` caches visibility trees and draws prompts. Only the active floor renders. A first visit can pause briefly while geometry is prepared. Doors switch scenes instantly, windows are decorative and selected desks, chairs and counters support E interactions.
+
+## Viva notes
+
+Probation is a first-person campus game in Python and PyOpenGL. The host owns the simulation. Guests send motion and keys, then draw private snapshots. Solo uses the same session without a listening port.
+
+The daily loop is attend or proxy class, keep knowledge, finish break tasks, sit exams and graduate with CGPA. Rank is a visible ordering of that CGPA. It does not add sabotage points.
+
+Graphics stay inside the Lab 3 template. There is no depth test, so the renderer sorts polygons on the CPU. Water and nearby tree crowns move at draw time from resting geometry. The campus map is drawn from BUILDINGS, ROUTES, the fountain and the lake, without imported textures.
+
+Current limits: Windows `user32` and macOS AppKit/CoreGraphics polling stand in for missing template callbacks; faculty still need to confirm those controls. Separate-PC LAN play, a full timed term on hardware, and the official feature-count rubric still need a live check. Painter overlap, guest snapshot stepping and approximate indoor sight remain.
+
+Suggested demo order: title and creator, intro, hall walk and unsynced students, solid NPC, nearby trees, Onnesha class, journal rank, exam seat, results.

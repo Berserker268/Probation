@@ -50,6 +50,9 @@ class LandingTests(unittest.TestCase):
         main.keyboard(b"\r",0,0)
         self.assertFalse(main.creator.active)
         self.assertEqual(main.play.mode,"play")
+        self.assertTrue(main.play.briefing)
+        main.keyboard(b"\r",0,0)
+        self.assertFalse(main.play.briefing)
 
     def test_settings_and_defaults(self):
         with patch.object(Preferences,"save",return_value=True):
@@ -83,6 +86,7 @@ class LandingTests(unittest.TestCase):
         main.creator.prefs=Preferences(200,75,True)
         main.keyboard(b"\r",0,0)
         main.keyboard(b"\r",0,0)
+        main.keyboard(b"\r",0,0)
         guest=Mock()
         guest.read.return_value=[]
         for link in (None,guest):
@@ -91,6 +95,9 @@ class LandingTests(unittest.TestCase):
             main.play.update(main.camera,main.creator,Mock(),(.01,10,10,0,0))
             self.assertAlmostEqual(main.camera.heading,2.6)
             self.assertAlmostEqual(main.camera.pitch,2.6)
+        main.play.update(main.camera,main.creator,Mock(center=None,shift=Mock(return_value=False)),
+                         (.05,0,0,0,0,1,0))
+        self.assertGreater(main.camera.heading,2.6)
 
     def test_confirm_or_cancel_exit(self):
         with patch.object(main,"controls") as controls:

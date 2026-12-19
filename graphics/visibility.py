@@ -45,6 +45,9 @@ def baked_face(material, vertices):
         material = colors[0] if all(c is colors[0] for c in colors) else colors
     elif isinstance(material,tuple):
         material = packed(material)
+    elif type(material).__name__=="Sway":
+        paint,_ = baked_face(material.paint, vertices)
+        return (material, paint), vertices
     else:
         # Animated water still needs numerical coordinates each frame.
         return material,vertices

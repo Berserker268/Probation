@@ -25,7 +25,7 @@ def doorway(player):
     if room is None:
         for name,spec in BUILDINGS.items():
             x,y = spec.entrance
-            if abs(player.x-x)<=23 and 0<y-player.y<=52:
+            if abs(player.x-x)<=42 and 0<y-player.y<=56:
                 return "ENTER "+BUILDING_NAMES[name],name,0
     elif player.y<=29:
         if abs(player.x)<=21:

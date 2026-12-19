@@ -5,6 +5,7 @@ from math import cos, exp, hypot, radians, sin, tau
 from config import INDOOR_SPEED, CLEARANCE, EYE_HEIGHT, SPEED, START
 from entities.student import Student
 from systems.collision import bounded_step
+from systems.crowd import slide
 from world.layout import DECK_START, DECK_END, DECK_Y, DECK_HEIGHT
 
 
@@ -45,7 +46,7 @@ class Player:
     def moving(self):
         return hypot(self.vx,self.vy) > .01 or hypot(self.stride,self.strafe) > .005
 
-    def move(self, campus, dt, heading, forward, right):
+    def move(self, campus, dt, heading, forward, right, blockers=()):
         if dt <= 0:
             return
         a = radians(heading)
@@ -60,7 +61,8 @@ class Player:
         blend = 1-exp(-rate*dt)
         step_x = tx*dt + (self.vx-tx)*blend/rate
         step_y = ty*dt + (self.vy-ty)*blend/rate
-        x,y = bounded_step(self.room or campus, self.x,self.y,step_x,step_y)
+        world = self.room or campus
+        x,y = slide(world, self.x,self.y,step_x,step_y, blockers) if blockers else bounded_step(world, self.x,self.y,step_x,step_y)
         self.vx += (tx-self.vx)*blend
         self.vy += (ty-self.vy)*blend
         # Remove only the velocity into the obstacle, preserving lateral momentum.

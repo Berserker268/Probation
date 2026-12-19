@@ -113,3 +113,30 @@ class Floor(Campus):
         taper(self,x,y,0,4,6,9,0xb45b43,10)
         for i in (-1,0,1):
             taper(self,x+i*2,y,9,3.2,.2,13-abs(i)*4,0x397857 if i else 0x55995a,8)
+
+
+def floor_plan(room):
+    """Named room rectangles in floor coordinates: label, centre x, centre y, width, depth."""
+    w, d = room.width, room.depth
+    name = room.name
+    if name in ("academic", "faculty", "cedar", "maple"):
+        split, offset, labels = {
+            "academic": (62, 77, (("ART", "MATH"), ("SCIENCE", "HISTORY"), ("DESIGN", "PHYSICS"))[room.level]),
+            "faculty": (57, 76, (("DEAN", "ADMIN"), ("TUTORS", "RESEARCH"), ("ADVISERS", "STAFF"))[room.level]),
+            "cedar": (104, 57, ("ROOM A", "ROOM B")),
+            "maple": (104, 57, ("ROOM A", "ROOM B")),
+        }[name]
+        rooms = [("LOBBY", 0, split / 2, w - 16, split - 8)]
+        for side, label in zip((-1, 1), labels):
+            rooms.append((label, side * offset, (d + split) / 2, w / 2 - 20, d - split - 12))
+        if name in ("cedar", "maple"):
+            rooms.append(("LOUNGE", -42, 49, 70, 40))
+        return rooms
+    if name == "exam":
+        return [("HALL", 0, 110, w - 24, 150), ("BOOKS", 0, 198, 220, 28)]
+    if name == "library":
+        return [("STACKS L", -101, 110, 90, 120), ("STACKS R", 101, 110, 90, 120),
+                ("READING", 0, 106, 70, 90)]
+    if name == "cafe":
+        return [("SEATING", 0, 70, w - 30, 90), ("COUNTER", 0, 138, 220, 28)]
+    return [("FLOOR", 0, d / 2, w - 16, d - 16)]
