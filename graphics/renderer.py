@@ -9,8 +9,9 @@ from OpenGL.GLU import gluLookAt, gluPerspective
 from OpenGL.GLUT import glutSwapBuffers
 from config import EYE_HEIGHT, GATE_Y, HALL_BY_GENDER
 from functools import lru_cache
-from graphics import visibility
+from graphics import visibility, play as gameplay
 from graphics.first_person import draw_body
+from graphics.indoor import indoor_faces, navigation
 from graphics.water import draw_water
 from math import cos, exp, radians, sin, tau
 from time import perf_counter
@@ -103,7 +104,7 @@ def visible_faces(eye,a,p,aspect=1.25):
     return ordered
 
 
-def display(camera, creator, viewport):
+def display(camera, creator, viewport,play=None):
     global water_time,last_frame,water_visible
     water_visible = False
     last_frame = perf_counter()
@@ -112,15 +113,25 @@ def display(camera, creator, viewport):
     glViewport(0,0,viewport.width,viewport.height)
     glMatrixMode(GL_PROJECTION)
     glLoadIdentity()
-    if creator.active:
+    if creator.active and not creator.landing:
         creator.draw(HALL_BY_GENDER[creator.student.gender], viewport)
+        if play and play.rows():
+            gameplay.overlay(viewport)
+            gameplay.panel(play.rows())
+            glEnd()
         glutSwapBuffers()
         return
+    if creator.prefs.fov != visibility.VERTICAL_FOV:
+        visibility.VERTICAL_FOV = creator.prefs.fov
+        visible_faces.cache_clear()
     gluPerspective(visibility.VERTICAL_FOV,viewport.aspect,0.5,6000)
     glMatrixMode(GL_MODELVIEW)
     glLoadIdentity()
     eye = camera.x,camera.y,camera.player.eye_height
     a,p = radians(camera.heading),radians(camera.pitch)
+    if creator.landing:
+        eye=(-125,-410,75)
+        a,p=radians(-3),radians(-4)
     glBegin(GL_QUADS)
     # Fill the viewport before applying the world camera.
     for j in range(16):
@@ -131,11 +142,26 @@ def display(camera, creator, viewport):
             glColor3f(1-.59*t,.87-.21*t,.79+.12*t)
             glVertex3f(u*viewport.aspect,v,-1)
     glEnd()
-    gluLookAt(*eye,camera.x+sin(a)*cos(p),camera.y+cos(a)*cos(p),eye[2]+sin(p),0,0,1)
+    gluLookAt(*eye,eye[0]+sin(a)*cos(p),eye[1]+cos(a)*cos(p),eye[2]+sin(p),0,0,1)
     glBegin(GL_QUADS)
-    render_faces(visible_faces(eye,a,p,viewport.aspect))
+    room = None if creator.landing else camera.player.room
+    if room is None:
+        render_faces(visible_faces(eye,a,p,viewport.aspect))
+    else:
+        render_faces(indoor_faces(room,eye,a,p,viewport.aspect))
     glEnd()
+    if creator.landing:
+        from graphics.landing import draw
+        draw(viewport,creator)
+        glutSwapBuffers()
+        return
+    if play and play.view:
+        gameplay.actors(camera,play.view,last_frame)
     draw_body(camera)
+    if play and play.view:
+        gameplay.hud(viewport,play.view,camera.heading)
+    else:
+        navigation(camera.player,viewport)
     glutSwapBuffers()
 
 

@@ -99,8 +99,9 @@ def bounded_step(campus, x, y, dx, dy):
     dx,dy = dx/steps,dy/steps
     # Filter once per move. Include space for clearance and sliding.
     reach = distance + CLEARANCE
+    buildings = () if campus.indoor else building_bounds()
     walls = [(l-CLEARANCE,r+CLEARANCE,f-CLEARANCE,b+CLEARANCE)
-             for l,r,f,b in (*building_bounds(), *campus.prop_boxes)
+             for l,r,f,b in (*buildings, *campus.prop_boxes)
              if l-reach <= x <= r+reach and f-reach <= y <= b+reach]
     circles = [(u,v,r+CLEARANCE) for u,v,r in campus.prop_circles
                if abs(x-u)<=reach+r and abs(y-v)<=reach+r]
@@ -109,7 +110,7 @@ def bounded_step(campus, x, y, dx, dy):
     seats = [arc for arc in campus.seat_arcs
              if hypot(x-arc.x,y-arc.y) <= reach+arc.length/2+9]
     for _ in range(steps):
-        u,v = perimeter_step(x,y,dx,dy)
+        u,v = (x+dx,y+dy) if campus.indoor else perimeter_step(x,y,dx,dy)
         # Resolve axes separately so a blocked component cannot stop a slide.
         for left,right,front,back in walls:
             if front < y < back and left < u < right:
@@ -117,7 +118,8 @@ def bounded_step(campus, x, y, dx, dy):
         for left,right,front,back in walls:
             if left < u < right and front < v < back:
                 v = front if y <= front else back
-        u,v = lake_step(x,y,u,v)
+        if not campus.indoor:
+            u,v = lake_step(x,y,u,v)
         obstacles = circles + [(*arc.nearest(u,v),8+CLEARANCE) for arc in seats]
         for cx,cy,radius in obstacles:
             a,b = u-cx,v-cy
@@ -128,7 +130,7 @@ def bounded_step(campus, x, y, dx, dy):
                 else:
                     u,v = x,y
         # Check again after sliding along rocks, seats or rails.
-        if lake_contact(u,v) is not None:
+        if not campus.indoor and lake_contact(u,v) is not None:
             break
         if any(l<u<r and f<v<b for l,r,f,b in walls):
             break

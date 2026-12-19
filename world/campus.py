@@ -1,5 +1,5 @@
 """Assemble all campus landmarks and place scenery."""
-from config import CREAM, FIELD, FOUNTAIN_Y
+from config import BUILDING_NAMES, CREAM, FIELD, FOUNTAIN_Y
 from math import cos, sin, sqrt
 from world.buildings import building
 from world.fountain import fountain
@@ -28,7 +28,8 @@ def draw_campus(campus):
     for name,spec in BUILDINGS.items():
         building(campus, name,spec)
         x,y = spec.entrance
-        sign(campus, x,y-36,44,"EXAM HALL" if name=="exam" else name.upper(),2.45)
+        label = BUILDING_NAMES[name].upper()
+        sign(campus, x,y-36,44,label,min(2.45,100/(4*len(label)+3)))
         for side in (-1,1):
             bed(campus, x+side*min(112,spec.width/2-39),y-43,76)
             lamp(campus, x+side*76,y-82)
@@ -76,7 +77,7 @@ def draw_campus(campus):
         tile(campus, x,y-243-19*i,356,16,CREAM if i%2 else 0xe97143,9*(i+1))
     rear_court(campus)
     notice_board(campus, -123,-838,"CAMPUS")
-    notice_board(campus, 209,-412,"LIBRARY")
+    notice_board(campus, 209,-412,BUILDING_NAMES["library"].upper())
     notice_board(campus, -217,210,"EXAM HALL")
     boundary(campus)
     if not campus.distant:

@@ -109,18 +109,18 @@ def cafe_terrace(campus):
             face(campus, color,b,a,c,c,.78)
 
 
-GLYPHS = dict(D="65556",A="25755",B="65656",C="34443",E="74747",
+GLYPHS = dict(K="55655",J="72252",Q="25573",D="65556",A="25755",B="65656",C="34443",E="74747",
               F="74744",G="34553",H="55755",I="72227",L="44447",
               M="57755",N="57555",O="25552",P="65644",R="65655",
               S="34216",T="72222",U="55557",V="55552",X="55255",
               Y="55222",**{" ":"00000"})
 
 
-def sign(campus, x,y,z,text,size):
+def sign(campus, x,y,z,text,size,north=False):
     if campus.distant:
         return
     width = (len(text)*4+3)*size
-    box(campus, x,y+1,z-size,width,2,7*size,INK)
+    box(campus, x,y+(-1 if north else 1),z-size,width,2,7*size,INK)
     for i,ch in enumerate(text):
         for row,mask in enumerate(GLYPHS[ch]):
             bits = format(int(mask),"03b")
@@ -130,6 +130,8 @@ def sign(campus, x,y,z,text,size):
                     a = x-width/2+(2+i*4+j)*size
                     b = z+(4-row)*size
                     right = a+(end-j)*size
+                    if north:
+                        a,right = 2*x-a,2*x-right
                     face(campus, CREAM,(a,y,b),(right,y,b),(right,y,b+size),(a,y,b+size))
 
 
@@ -141,7 +143,7 @@ def notice_board(campus, x,y,label):
     box(campus, x,y,18,94,5,41,INK)
     box(campus, x,y-3,20,88,2,21,0xae7355)
     box(campus, x,y-3,41,88,2,15,0x347c80)
-    sign(campus, x,y-5,44,label,1.75)
+    sign(campus, x,y-5,44,label,min(1.75,88/(4*len(label)+3)))
     for i,color in enumerate((0xffdfa2,0xffede1,0xff9483,0x97d6c7,0xfff5eb)):
         u = x-33+i*16
         z = 23+i%2*3

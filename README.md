@@ -1,8 +1,10 @@
-﻿# Probation • First-person campus preview
+﻿# Probation • First-person campus game
 
 ![Probation campus plan](campus_layout.svg)
 
-Install PyOpenGL with `python -m pip install PyOpenGL`. Run `python main.py` with PyOpenGL and GLUT. Start by choosing a student. Click the swatches and hairstyle buttons, hold the left mouse button over the preview and drag horizontally to rotate through 360 degrees (or use the arrows), and switch between portrait and full body. Click Enter campus or press Enter. Keep the viewport at 1000 × 800.
+Install PyOpenGL with `python -m pip install PyOpenGL`. Run `python main.py` with PyOpenGL and GLUT. On the title screen choose Play Solo (Enter), Host LAN (H) or Join LAN (J), then create your student. Click the swatches and hairstyle buttons, hold the left mouse button over the preview and drag horizontally to rotate through 360 degrees (or use the arrows), and switch between portrait and full body. Confirm with the gold button or Enter. Esc returns to the title screen. The window is resizable.
+
+On the title screen, S opens Settings. Use the arrows to adjust mouse sensitivity and vertical field of view. Toggle Invert Y to reverse vertical mouse look. R restores the defaults of 1x speed, 70 degrees and normal look. Preferences save automatically to `%LOCALAPPDATA%\Probation\settings.json` on this PC. Esc returns to the title. From the title choose Exit or press Esc, then Y to confirm or Esc to cancel.
 
 On Windows, click inside the preview to start. Press Esc to release the pointer before moving the window. Switching apps releases it too. Click again to resume.
 
@@ -11,14 +13,42 @@ On Windows, click inside the preview to start. Press Esc to release the pointer 
 | Hold W / S | Forward / back |
 | Hold A / D | Strafe left / right |
 | Mouse | Turn and look up or down |
-| R | Reset on the porch |
+| E | Use the nearby door, seat, item or desk |
+| Left Shift | Sprint while moving |
+| T | Open or close the schedule, objectives and record |
+| P | Place a proxy at a classroom chair before checking in |
+| V | Whistle to distract the nearest teacher |
+| F / hold left click / right click | Drop / aim / throw |
+| 1 / 2 / 3 | Mark the current exam question |
+| Q / R | Browse previous / next question |
+| G / X | Pass a known answer to seated teammates / submit paper |
 | Esc | Release mouse and pause navigation |
 
-The camera can cross the gate in either direction. The porch curb and campus perimeter stop movement. The camera slides along building exteriors and around tree trunks. Doorways remain closed. The fountain rim, furniture, lamps, planters, rocks, rails, fence, posts and bleachers also block movement. Steps and the wooden deck remain walkable. The camera stops at the deck tip and slides along the shore instead of crossing the lake.
+## Play solo or on a trusted LAN
+
+Choose Host LAN on one PC and Join LAN on the others. Confirm your student on each PC. Guests then type the host's LAN IPv4 address and press Enter. Wait for the lobby count, then press Enter on the host. Click the game window to capture movement. Solo time pauses on release. LAN time continues. Use the same build on every PC.
+
+The host listens on TCP 42370 with up to three guests. Only use a trusted private network. The protocol has no authentication or encryption. There is no late joining, reconnection or host migration. Guests leave by closing the window. Closing the host ends the session. Start a fresh lobby for another term.
+
+## First day
+
+Follow the HUD arrows to Onnesha. On the ground floor, go left for Art or right for Math. Press E by a chair during that class. Press P before checking in to proxy an absent teammate or yourself. A teacher can discover the dummy before the class ends. Teachers wear dark jackets with a red marker. A second suspicious attempt before risk falls can cost your item and five seconds of detention.
+
+During breaks, visit Surjodoy. Take a file from the left office and submit at a teacher desk in Onnesha for shared assignment credit. Repeat for the other course. The right office edits recorded attendance only. Whistle or throw a prop to divert staff. Get food and stamina at Tripti or a paper ball at the library returns desk.
+
+Exams use the first row inside the ground-floor exam hall. Count seats from the left when facing the board. E sits or stands. Use the rear books for extra insights. Passing answers or searching books in view of the invigilator risks detection. Timers advance automatically. See GAME_DESIGN.md for grade and eligibility rules.
+
+## Implementation
+
+`systems/term.py` holds course, grading and paper rules. `session.py`, `actions.py` and `patrol.py` resolve the host simulation. `systems/play.py` handles lobby and input. `lan.py` transports JSON commands and private `view.py` snapshots. `graphics/play.py` draws the HUD and actors. Solo uses the same simulation without listening on a port.
+
+Indoor actors use short grid routes. Exterior students follow fixed paths. Actors are passable. Simplified sight tests and painter ordering can show actors over furniture. Throws use an approximate arc. Guests use snapshot positions, so latency can cause visible steps. Multi-PC performance and physical input still need playtesting.
+
+The camera can cross the gate in either direction. The porch curb and campus perimeter stop movement. The camera slides along building exteriors and around tree trunks. Approach the centre of the front doors until the E prompt appears. The fountain rim, furniture, lamps, planters, rocks, rails, fence, posts and bleachers also block movement. Steps and the wooden deck remain walkable. The camera stops at the deck tip and slides along the shore instead of crossing the lake.
 
 ### Student creation
 
-The creator offers two gender choices, five skin tones, three hairstyles per character, four hair colours (black, brunette, blonde and muted auburn) and five jacket colours. Female students can choose a wolf cut, bangs or a high ponytail and start outside Cedar Hall. Male students can choose a middle part, mullet or brushback and start outside Maple Hall. The first-person preview keeps the choices in memory for this session. After entry, look down to see the selected uniform, hands, shorts and boots. The local first-person mesh omits the head and hair. Full body shows the compact uniform, rounded hands, shorts and boots. The eye follows the player at height 25 above the ground or deck with a small step motion. R still returns the camera to the gate porch for inspection.
+The creator offers two gender choices, five skin tones, three hairstyles per character, four hair colours (black, brunette, blonde and muted auburn) and five jacket colours. Female students can choose a wolf cut, bangs or a high ponytail and start outside Malancho Hall. Male students can choose a middle part, mullet or brushback and start outside Nikunjo Hall. The first-person preview keeps the choices in memory for this session. After entry, look down to see the selected uniform, hands, shorts and boots. The local first-person mesh omits the head and hair. Full body shows the compact uniform, rounded hands, shorts and boots. The eye follows the player at height 25 above the ground or deck with a small step motion. R browses exam questions.
 
 Students blink and breathe in portrait and full-body views. Changing gender or hairstyle keeps the selected hair colour. The preview smooths drag input across the full circle. Hair uses separate far and near surfaces around the head. Draw order is approximate at silhouettes. The menu uses thickened [Patrick Hand](https://github.com/google/fonts/tree/main/ofl/patrickhand) by Patrick Wagesreiter. The uppercase subset in fonts/lettering.json contains precomputed glyph triangles and advances in 1000 units per em. See [SIL Open Font License](fonts/OFL.txt). No font installation is required.
 
@@ -28,8 +58,8 @@ Students blink and breathe in portrait and full-body views. Changing gender or h
 
 | From the gate | Left | Centre | Right |
 | --- | --- | --- | --- |
-| Arrival | Cafeteria terrace and Cedar Hall | Entrance plaza | Maple Hall |
-| Main court | Faculty offices | Fountain and academic clock tower | Library and lake |
+| Arrival | Tripti terrace and Malancho Hall | Entrance plaza | Nikunjo Hall |
+| Main court | Surjodoy offices | Fountain and Onnesha clock tower | Aysha Abed Library and lake |
 | Rear loop | Exam hall | Study pergolas | Sports ground |
 
 In world coordinates, north is +Y, east is +X and elevation is +Z. The grounds measure 2600 by 2100 units. The 74-unit paths have contrasting borders. ROUTES contains their control points. The diagram is a snapshot of the layout and is not loaded by the game.
@@ -75,4 +105,14 @@ The fixed eye height allows the map builder to remove horizontal faces that alwa
 
 ## Rendering limits
 
-The template cannot enable depth testing, so the CPU orders all surfaces. The renderer skips back-facing polygons and groups outside the camera view or fully obscured by an opaque building. If interiors are added, exclude open walls from the occlusion calculation. The projection and visibility tests share a 70� vertical field of view. Beyond 605 units from a cell centre, scenery and small architectural details simplify. Both levels retain building silhouettes, entrances, windows and the clock. Detail may visibly change at this threshold or differ between adjacent cells. Frame rate depends on the view and hardware. The preview approximates daylight with vertex colours. visibility.baked_face samples the surface colour after clipping, and render_faces passes the colours to OpenGL for interpolation. The tree and building shadows are static ground shapes. Window gradients and animated water highlights approximate light without reflecting moving objects. The creator scales uniformly and the campus adapts to the window aspect ratio. Creator text scales with the menu.
+The template cannot enable depth testing, so the CPU orders all surfaces. The renderer skips back-facing polygons and groups outside the camera view or fully obscured by an opaque building. Indoor rendering skips outdoor occlusion. The projection and visibility tests share a 70� vertical field of view. Beyond 605 units from a cell centre, scenery and small architectural details simplify. Both levels retain building silhouettes, entrances, windows and the clock. Detail may visibly change at this threshold or differ between adjacent cells. Frame rate depends on the view and hardware. The preview approximates daylight with vertex colours. visibility.baked_face samples the surface colour after clipping, and render_faces passes the colours to OpenGL for interpolation. The tree and building shadows are static ground shapes. Window gradients and animated water highlights approximate light without reflecting moving objects. The creator scales uniformly and the campus adapts to the window aspect ratio. Creator text scales with the menu.
+
+## Building interiors
+
+Press E at the front entrance. Walk through open room doorways using WASD. Turn around after arriving to find the wooden exit and, in multi-storey buildings, the silver lift. Use E at the lift to cycle through floors. The wooden door returns you to the lobby from upstairs or takes you outside from ground level.
+
+- Onnesha and Surjodoy each have three floors with two classrooms or offices per floor.
+- The library has reading tables, stacks and upstairs quiet study. The cafeteria has seating and a serving counter.
+- The exam hall has two seating floors. Nikunjo and Malancho each have three floors with a lounge and two bedrooms per floor.
+
+`systems/doors.py` switches between the campus and local floor coordinates. `world/rooms.py` builds walls, signs and doorways. `world/teaching.py` and `world/commons.py` use `world/room_furniture.py` to furnish rooms. Walls and furniture use the existing collision system. `graphics/indoor.py` caches visibility trees and draws prompts. Only the active floor renders. A first visit can pause briefly while geometry is prepared. Doors switch scenes instantly, windows are decorative and selected desks, chairs and counters support E interactions.

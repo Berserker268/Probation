@@ -2,7 +2,7 @@
 from dataclasses import replace
 from math import cos, exp, hypot, radians, sin, tau
 
-from config import CLEARANCE, EYE_HEIGHT, SPEED, START
+from config import INDOOR_SPEED, CLEARANCE, EYE_HEIGHT, SPEED, START
 from entities.student import Student
 from systems.collision import bounded_step
 from world.layout import DECK_START, DECK_END, DECK_Y, DECK_HEIGHT
@@ -10,6 +10,8 @@ from world.layout import DECK_START, DECK_END, DECK_Y, DECK_HEIGHT
 
 class Player:
     radius = CLEARANCE
+    sprinting = False
+    seated = False
 
     @property
     def ground(self):
@@ -20,13 +22,15 @@ class Player:
     @property
     def eye_height(self):
         bob = .12*hypot(self.stride,self.strafe)*sin(self.phase*2)
-        return self.ground+EYE_HEIGHT+bob
+        return self.ground+EYE_HEIGHT+bob-(4 if self.seated else 0)
 
     def __init__(self):
         self.student = Student()
         self.place(*START[:2])
 
-    def place(self, x, y, student=None):
+    def place(self, x, y, student=None, room=None):
+        self.seated=False
+        self.room = room
         if student is not None:
             self.student = replace(student)
         self.x, self.y = x,y
@@ -45,7 +49,10 @@ class Player:
         if dt <= 0:
             return
         a = radians(heading)
-        speed = SPEED / max(1,hypot(forward,right))
+        pace = INDOOR_SPEED if self.room else SPEED
+        if self.sprinting:
+            pace *= 1.65
+        speed = pace / max(1,hypot(forward,right))
         tx = speed*(forward*sin(a)+right*cos(a))
         ty = speed*(forward*cos(a)-right*sin(a))
         # Integrate exponential acceleration exactly over the frame interval.
@@ -53,7 +60,7 @@ class Player:
         blend = 1-exp(-rate*dt)
         step_x = tx*dt + (self.vx-tx)*blend/rate
         step_y = ty*dt + (self.vy-ty)*blend/rate
-        x,y = bounded_step(campus, self.x,self.y,step_x,step_y)
+        x,y = bounded_step(self.room or campus, self.x,self.y,step_x,step_y)
         self.vx += (tx-self.vx)*blend
         self.vy += (ty-self.vy)*blend
         # Remove only the velocity into the obstacle, preserving lateral momentum.
@@ -67,9 +74,9 @@ class Player:
         # Measure progress after sliding and collision, in the player's frame.
         dx,dy = x-self.x,y-self.y
         distance = hypot(dx,dy)
-        self.phase = (self.phase + tau*distance/(SPEED*.62)) % tau
+        self.phase = (self.phase + tau*distance/(pace*.62)) % tau
         blend = 1-exp(-20*dt)
-        normal = max(distance,SPEED*dt)
+        normal = max(distance,pace*dt)
         self.stride += ((dx*sin(a)+dy*cos(a))/normal-self.stride)*blend
         self.strafe += ((dx*cos(a)-dy*sin(a))/normal-self.strafe)*blend
         self.x,self.y = x,y

@@ -43,6 +43,8 @@ def solid_circle(campus, x, y, radius):
 
 class Campus:
     """Collect both detail passes, keeping only the detailed collision shapes."""
+    indoor = False
+
     def __init__(self):
         self.geometry = []
         self.tree_sites = []

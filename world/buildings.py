@@ -127,7 +127,7 @@ def roofline(campus, name,spec,z,wall,cap,trim):
                 panel(campus, x+dx,front-8,z+4,18,16,INK)
                 panel(campus, x+dx,front-8,z+4,2,16,trim)
         box(campus, x-78,y+68,z+22,17,19,46,0x944636)
-    else:  # Maple Hall
+    else:  # Nikunjo Hall
         box(campus, x,y,z,w+10,d+10,5,cap)
         box(campus, x+32,y+20,z+5,w-96,d-74,28,wall)
         box(campus, x+32,y+20,z+33,w-78,d-60,6,cap)

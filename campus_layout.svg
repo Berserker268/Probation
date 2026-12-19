@@ -309,12 +309,12 @@
 <rect x="-236.0" y="-83.0" width="472" height="236" rx="5" fill="#da886a"/>
 <rect x="-225.0" y="-71.0" width="450" height="212" rx="5" fill="#365966"/>
 <rect x="-31.5" y="-92.0" width="63" height="18" rx="5" fill="#fff8df"/>
-<text x="0" y="46" class="light">Academic</text>
+<text x="0" y="46" class="light">Onnesha</text>
 <rect x="-1039.0" y="-49.0" width="328" height="194" rx="5" fill="#705843"/>
 <rect x="-1035.0" y="-51.0" width="320" height="186" rx="5" fill="#f0b996"/>
 <rect x="-1024.0" y="-39.0" width="298" height="162" rx="5" fill="#447976"/>
 <rect x="-906.5" y="-60.0" width="63" height="18" rx="5" fill="#fff8df"/>
-<text x="-875" y="53" class="light">Faculty</text>
+<text x="-875" y="53" class="light">Surjodoy</text>
 <rect x="-535.0" y="599.0" width="400" height="228" rx="5" fill="#705843"/>
 <rect x="-531.0" y="597.0" width="392" height="220" rx="5" fill="#c79897"/>
 <rect x="-520.0" y="609.0" width="370" height="196" rx="5" fill="#525270"/>
@@ -324,21 +324,21 @@
 <rect x="658.0" y="-447.0" width="336" height="192" rx="5" fill="#7eacb2"/>
 <rect x="669.0" y="-435.0" width="314" height="168" rx="5" fill="#35445e"/>
 <rect x="794.5" y="-456.0" width="63" height="18" rx="5" fill="#fff8df"/>
-<text x="826" y="-340" class="light">Library</text>
+<text x="826" y="-340" class="light" style="font-size:27px">Aysha Abed Library</text>
 <rect x="-979.0" y="-641.0" width="308" height="174" rx="5" fill="#705843"/>
 <rect x="-975.0" y="-643.0" width="300" height="166" rx="5" fill="#f0b36f"/>
 <rect x="-964.0" y="-631.0" width="278" height="142" rx="5" fill="#c94a40"/>
 <rect x="-856.5" y="-652.0" width="63" height="18" rx="5" fill="#fff8df"/>
-<text x="-825" y="-549" class="light">Cafeteria</text>
+<text x="-825" y="-549" class="light">Tripti</text>
 <rect x="-428.0" y="-780.0" width="248" height="272" rx="5" fill="#705843"/>
 <rect x="-424.0" y="-782.0" width="240" height="264" rx="5" fill="#c97961"/>
 <rect x="-413.0" y="-770.0" width="218" height="240" rx="5" fill="#365e64"/>
 <rect x="-335.5" y="-791.0" width="63" height="18" rx="5" fill="#fff8df"/>
-<text x="-304" y="-639" class="light">Cedar Hall</text>
+<text x="-304" y="-639" class="light">Malancho Hall</text>
 <rect x="180.0" y="-764.0" width="248" height="256" rx="5" fill="#705843"/>
 <rect x="184.0" y="-766.0" width="240" height="248" rx="5" fill="#eaa279"/>
 <rect x="195.0" y="-754.0" width="218" height="224" rx="5" fill="#59516b"/>
 <rect x="272.5" y="-775.0" width="63" height="18" rx="5" fill="#fff8df"/>
-<text x="304" y="-631" class="light">Maple Hall</text>
+<text x="304" y="-631" class="light">Nikunjo Hall</text>
 <text x="0" y="1133" class="small">Gate at top   /   Walk down the plan from the entrance   /   White tabs mark doors</text>
 </svg>

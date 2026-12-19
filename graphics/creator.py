@@ -5,7 +5,9 @@ from OpenGL.GL import (
 )
 from OpenGL.GLU import gluOrtho2D
 from graphics.lettering import text
+from config import BUILDING_NAMES
 from entities.student import Student
+from systems.preferences import Preferences
 from graphics.character import portrait
 from graphics.palette import (
     INK, JACKETS, PAPER,
@@ -19,7 +21,13 @@ NAVY, GOLD, RED = 0x202e48, 0xffc54b, 0xd8543d
 
 
 class Creator:
-    def __init__(self):
+    def __init__(self,landing=False):
+        self.page="title"
+        self.prefs=Preferences.load()
+        self.save_failed=False
+        self.landing=landing
+        self.hover=None
+        self.choice="solo"
         self.student = Student()
         self.turn = 0
         self.shown = 0
@@ -116,7 +124,7 @@ class Creator:
         text(761,76,"PROBATION",RED,43,True)
         text(758,72,"PROBATION",GOLD,43,True)
         text(582,149,"Choose your look",NAVY,21)
-        text(582,624,"Home hall   /   "+hall+" Hall",NAVY,16)
+        text(582,624,"Home hall   /   "+BUILDING_NAMES[hall],NAVY,16)
         for y,label in ((196,"Gender"),(280,"Skin tone"),(364,"Hair style"),
                         (448,"Hair color"),(532,"Jacket")):
             text(582,y,label,NAVY,15)
@@ -124,7 +132,8 @@ class Creator:
             if isinstance(value,str):
                 selected = getattr(self.student,name)==index
                 text(x+w/2,y+34,value,PAPER if selected else NAVY,17,True)
-        text(759,713,"Enter campus  >>",NAVY,22,True)
+        text(759,770,"ESC   /   BACK TO TITLE",NAVY,15,True)
+        text(759,713,{"solo":"Enter campus","host":"Host LAN","join":"Join LAN"}[self.choice]+"  >>",NAVY,22,True)
         text(126,712,"<",PAPER,22,True)
         text(398,712,">",PAPER,22,True)
         text(262,712,"Portrait" if self.full else "Full body",PAPER,19,True)

@@ -34,14 +34,15 @@ class Model:
             self.layers.append((self.part,self.faces))
         self.faces = []
 
-    def draw(self,turn,seconds):
+    def draw(self,turn,seconds,walk=None):
         breath, openness = idle_pose(seconds)
         c,s = cos(radians(turn)),sin(radians(turn))
         scale,base = (5.72,640+SOLE*5.72) if self.full else (8.65,1730)
         glPushMatrix()
-        glTranslatef(262,base,0)
-        glScalef(scale,-scale,.01)
-        glRotatef(turn,0,1,0)
+        if walk is None:
+            glTranslatef(262,base,0)
+            glScalef(scale,-scale,.01)
+            glRotatef(turn,0,1,0)
         # Bring the nearer arm in front of the shirt when turning in profile.
         layers = list(self.layers)
         near = "left_arm" if s>0 else "right_arm"
@@ -56,6 +57,15 @@ class Model:
             if (part=="eyes" and openness<.13) or (part=="lids" and openness>=.13):
                 continue
             glPushMatrix()
+            if walk is not None and part=="legs":
+                direction=1 if layer[0][2]<0 else -1
+                glTranslatef(0,WAIST,0)
+                glRotatef(direction*22*sin(walk),1,0,0)
+                glTranslatef(0,-WAIST,0)
+            if walk is not None and part.endswith("_arm"):
+                glTranslatef(0,144,0)
+                glRotatef((24 if part=="left_arm" else -24)*sin(walk),1,0,0)
+                glTranslatef(0,-144,0)
             if part=="torso" or part.endswith("_arm"):
                 # Expand from the waist. Arms and jacket details move together.
                 glTranslatef(0,WAIST,0)
@@ -125,7 +135,7 @@ def portrait(student,turn,full,seconds):
           student.hair_color).draw(turn,seconds)
 
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=8)
 def model(gender,tone,uniform,style,full,hair_color=1):
     m = Model(full)
     hair = HAIR_COLORS[hair_color]

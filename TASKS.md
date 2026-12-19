@@ -2,9 +2,9 @@
 
 **Reviewed 17 December 2026.** Read [AGENTS.md](AGENTS.md) and [GAME_DESIGN.md](GAME_DESIGN.md) before work. Update this checklist and its log after each completed task. The backlog requires explicit user approval.
 
-## Current milestone: Campus map and preview
+## Current milestone: Phases 2 through 5
 
-**In progress.** The outdoor preview runs. Visual acceptance and physical input checks remain open. Preserve the current implementation. No interiors, player systems or networking are authorized.
+Implemented for solo and trusted LAN testing. Physical controls, multi-PC latency, visual acceptance and final balance remain open.
 
 ### Verified implementation
 
@@ -62,55 +62,54 @@ Local Windows desktop, Python 3.14.0 and PyOpenGL 3.1.10. For each fixed camera 
 - [ ] Visually inspect near and distant geometry, fountain overlap, stationary animation and frame pacing. CPU draw ordering substitutes for depth testing. Water uses its resting shape for sorting. The smoke test did not validate rendered pixels.
 - [ ] Playtest held movement, mouse capture/release, wall sliding and route widths on the target PC. Check movement around closely spaced benches and tables. Multiplayer spacing has not been tested.
 - [ ] Confirm permitted input handling with faculty. Check the 19 planned areas against the actual Lab 3 feature rubric when supplied.
-- [ ] Obtain user approval before changing map behavior or starting interiors. No backlog item is authorized by this review.
-
-## Backlog (not yet authorized for implementation)
+- [x] User approved Phase 1 interiors including both residences.
 
 ### A. Building interiors and room layout
 
-- [ ] Finalize rooms, entrances and passageways; confirm residence hall scope.
-- [ ] Academic building: classroom(s), seats, desks, teacher area, board.
-- [ ] Faculty offices: room layout, desk and fictional attendance/assignment interaction locations.
-- [ ] Exam hall: seats, invigilator paths and candidate book locations.
-- [ ] Library and cafeteria: essential rooms and props.
-- [ ] Replace whole-building blockers with appropriate wall/object collision when interiors open. Preserve navigable doorways.
-- [ ] Test route from spawn to every room and back.
+- [x] Connect all seven front doors, lifts and exits with E prompts.
+- [x] Build six classrooms with desks, seats, boards and teaching areas.
+- [x] Furnish six faculty offices. Attendance and assignment interactions remain future work.
+- [x] Furnish two exam floors with desks, books and aisles.
+- [x] Build library stacks, reading and quiet study areas, cafeteria seating and serving counter.
+- [x] Furnish Nikunjo and Malancho with two bedrooms and a lounge per floor.
+- [x] Use wall and furniture collision indoors and exterior bounds outdoors.
+- [x] Check routes from both spawns to entrances and indoor routes to room targets and back.
+
+## Approved gameplay phases
 
 ### B. First-person player and entity foundation
 
-- [ ] Separate player position/state from development camera; implement stable first-person view.
+- [x] Separate player position/state from development camera; implement stable first-person view.
 - [ ] Confirm permitted input callbacks with faculty; preserve temporary controls where needed.
-- [ ] Movement, sprinting, stamina, collisions, basic HUD.
-- [ ] Design stable entity IDs and data interfaces suitable for eventual multiplayer.
-- [ ] Add player/teacher/student visuals and simple ambient AI states.
+- [x] Movement, sprinting, stamina, collisions, basic HUD.
+- [x] Design stable entity IDs and data interfaces suitable for eventual multiplayer.
+- [x] Add player/teacher/student visuals and simple ambient AI states.
 
 ### C. Interaction and mischief
 
-- [ ] Pick up, drop, aim and throw fictional props.
-- [ ] Teacher patrol, sight/suspicion, distraction, inspection and consequences.
-- [ ] Proxy Attendance and fake student dummies.
-- [ ] Assignment Heist and submission token.
-- [ ] Cafeteria Chaos and snack-based stamina recovery.
-- [ ] Operation 100% in the fictional faculty office.
+- [x] Pick up, drop, aim and throw fictional props.
+- [x] Teacher patrol, sight/suspicion, distraction, inspection and consequences.
+- [x] Proxy Attendance and fake student dummies.
+- [x] Assignment Heist and submission token.
+- [x] Cafeteria Chaos and snack-based stamina recovery.
+- [x] Operation 100% in the fictional faculty office.
 
 ### D. Academic gameplay and progression
 
-- [ ] Configure courses, days, classroom sessions and activity schedule.
-- [ ] Separate recorded attendance from knowledge-earning attendance.
-- [ ] Implement attendance thresholds, exam eligibility update and grade effects.
-- [ ] Implement player-specific exam insights, answer tokens, hidden books, timed exams and invigilators.
-- [ ] Test a 20-question exam with four fully attending players: each initially knows 10, 3–4 are unknown to everyone, and class-only answers aren't found in books.
-- [ ] Implement assessment weights and configurable course grading/CGPA.
-- [ ] Graduation/results screen; no immediate game-over and no individual gameplay restart.
+- [x] Configure courses, days, classroom sessions and activity schedule.
+- [x] Separate recorded attendance from knowledge-earning attendance.
+- [x] Implement attendance thresholds, exam eligibility update and grade effects.
+- [x] Implement player-specific exam insights, answer tokens, hidden books, timed exams and invigilators.
+- [x] Test a 20-question exam with four fully attending players: each initially knows 10, 3–4 are unknown to everyone, and class-only answers aren't found in books.
+- [x] Implement assessment weights and configurable course grading/CGPA.
+- [x] Graduation/results screen; no immediate game-over and no individual gameplay restart.
 
-### E. Multiplayer (faculty approval required)
+### E. Multiplayer (approved TCP LAN)
 
-- [ ] Confirm allowed networking libraries/functions before use.
-- [ ] Agree on lobby flow, selected characters/spawn locations, maximum four participants, host ownership of shared state and disconnect handling.
-- [ ] Implement and test synchronization of movement, items, NPCs, attendance, assignments, exams and day progression.
-- [ ] Test two-, three- and four-player sessions; only a new lobby starts a new run.
-
-Architecture note: Keep logic independent of OpenGL early and validate shared state design before implementing gameplay in a way that requires major multiplayer rewrites. Do not start networking without approval.
+- [x] Confirm allowed networking libraries/functions before use.
+- [x] Agree on lobby flow, selected characters/spawn locations, maximum four participants, host ownership of shared state and disconnect handling.
+- [x] Implement and test synchronization of movement, items, NPCs, attendance, assignments, exams and day progression.
+- [x] Test two-, three- and four-player loopback sessions; only a new lobby starts a new run.
 
 ### F. Final polish and submission
 
@@ -121,14 +120,11 @@ Architecture note: Keep logic independent of OpenGL early and validate shared st
 - [x] Document preview setup, controls and rendering limitations in [README.md](README.md) (inspected 2026-12-17).
 - [ ] Complete the final game README, controls, implementation explanation and team responsibilities for the viva.
 
-## Open decisions (ask before hardcoding)
+## Outstanding checks
 
-- Faculty permission for depth testing, mouse-motion/key-release callbacks, shift detection, and networking.
-- Final confirmed campus geometry, residence hall names, character/spawn selection, room counts.
-- Length and schedule of the semester, course count, transition rules, passing thresholds and CGPA mapping.
-- Exact exam eligibility update policy and missed-exam selection.
-- Knowledge scaling for lower attendance; exact exam UI, detection consequences and question distribution.
-- Multiplayer lobby/network architecture and disconnect behaviour.
+- Confirm faculty acceptance of existing Windows input polling and the official feature count.
+- Playtest a full timed term on separate LAN PCs, including lag, actor overlap and controls.
+- Review provisional course balance and mission timings with the team.
 
 ## Update log
 
@@ -160,3 +156,11 @@ When closing a task, add date, scope, changed files, tests actually run, templat
 | 2026-12-18 | Hairstyle labels | Shared A, B and C labels in graphics/palette.py and graphics/creator.py. Updated tests/test_creator.py. All 36 tests passed. Rendered all six selections without pixel inspection. All 27 graphics calls matched the template. |
 | 2026-12-18 | Compact character bodies | Updated graphics/body.py and character.py, tests/test_creator.py and README. Short uniform, rounded hands, shorter legs and boots. Face and hair meshes unchanged. 37 tests passed, 27 calls matched template. Rendered 144 views and inspected selected angles. Portrait crops outer hands. |
 | 2026-12-18 | First-person student | Added entities/player.py, graphics/first_person.py and tests/test_first_person.py. Updated main, camera, renderer, deck data and README. Shared physical movement and eye position, selected colours, walking gait and deck elevation. All 41 tests passed. All 27 calls match template. Inspected forward, downward, deck and movement views using simulated input. Single footprint, approximate limb occlusion and no physical mouse playtest. |
+| Phase 1 | Building interiors | Added floor layouts, furniture, doors, collision, rendering, prompts and tests. Updated README and GAME_DESIGN. 45 tests passed. All 27 calls across 49 files matched the template. Checked routes from both hall spawns. Rendered four directions on all 17 floors and exercised E via simulated input. Inspected sample views from seven buildings. Physical playtest pending. |
+| Campus names | Building labels | Updated signs, creator, prompts, floor banners and campus plan for Nikunjo Hall, Malancho Hall, Tripti, Onnesha, Aysha Abed Library and Surjodoy. Preserved spawn and door IDs. 45 tests passed, 27 graphics calls matched the template. Built campus geometry, parsed SVG and checked library text widths. Visual review pending. |
+| Phase 2 | Core gameplay | Added timed courses, sprint, stamina, journal, action prompts, attendance, objectives, grades and graduation. Preserved solo spawn and removed gameplay reset. |
+| Phase 3 | NPCs | Added teacher patrols, indoor breadth-first routes, ambient students, visibility, suspicion and detention. Actors use approximate occlusion and do not block movement. |
+| Phase 4 | Mischief and exams | Added proxy inspection, file delivery, record edits, food, thrown distractions, assigned seating, private insights, books, sharing and timed results. Inspected rendered classroom, journal, exam and result views. |
+| Phase 5 | LAN | Added host/join, authoritative movement and actions, snapshots and animated characters. 56 tests passed including 2/3/4-player TCP loopback, disconnect, shared submission, guest exam and day change. All 27 graphics calls across 58 files matched the template. Separate PCs and real-time full-term play untested. |
+| Title screen | Launch menu | Added live Onnesha view, solo and LAN choices, hover, shortcuts and return from student creation. Inspected title and host creator renders. Checked buttons at three viewport sizes. All 60 tests passed and all 27 graphics calls matched the template. |
+| Title menu | Settings and Exit | Local sensitivity, vertical FOV, invert Y, defaults and confirmed Windows close. Inspected all three screens and verified actual window exit. 64 tests passed including simulated solo and guest input. All 27 graphics calls across 61 files matched the template. |

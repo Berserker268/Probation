@@ -24,9 +24,9 @@ Agreed initial north-to-south map:
 
 The main gate connects to the entrance plaza. Walking paths connect the campus. Add perimeter walls, trees, benches, a fountain, grass and field markings/goalposts where appropriate. The computer lab has been removed entirely; its old footprint is green space, not a new mandatory gameplay building.
 
-The preview opens with student creation. The current hall defaults place female students outside Cedar Hall and male students outside Maple Hall. The campus remains first person.
+The title screen leads to solo, host or join mode, each followed by student creation. The current hall defaults place female students outside Malancho Hall and male students outside Nikunjo Hall. The campus remains first person.
 
-Campus interior priorities, once approved: academic classrooms, faculty office, exam hall, cafeteria and library. Make room entrances and wall-level collision compatible with interiors instead of permanently blocking doorways with solid whole-building bounds.
+Approved Phase 1 interiors include Onnesha classrooms, Surjodoy faculty offices, the exam hall, Tripti cafeteria, Aysha Abed Library and both residence halls. Entrances connect to walkable floors with wall and furniture collision.
 
 ## 3. Daily gameplay
 
@@ -37,13 +37,13 @@ Campus interior priorities, once approved: academic classrooms, faculty office, 
 5. Exams occur after configured intervals. Eligibility is finalized before each relevant exam, not immediately after each missed class.
 6. Continue through the remaining days to graduation/results.
 
-The number of days, courses, timings and passing grade are not finalized. Keep them configurable. The day-ending rule should allow failures to be recorded and the session to proceed; do not create an indefinite soft-lock. Exact day exit / transition requirements need user confirmation.
+The provisional term has four days. Each day has Art and Math classes of 80 seconds each, a 100-second mission break and two 150-second papers. Transitions are automatic. The schedule is in systems/term.py.
 
 ## 4. Planned features (19)
 
 | # | Feature | Intent |
 |---|---|---|
-| 1 | Multiplayer | Up to four cooperating players in a lobby; networking approach pending faculty approval. |
+| 1 | Multiplayer | Up to four cooperating players in a lobby; approved host-authoritative LAN. |
 | 2 | First-person movement | Navigate, look around, and sprint; first-person camera only during gameplay. |
 | 3 | University campus | Connected classrooms, offices, exam hall, library, cafeteria, outdoor areas and residence halls as confirmed. |
 | 4 | Day progression | Scheduled classes and activities, progressing toward graduation. |
@@ -80,13 +80,13 @@ Per course, track the number of scheduled classes and legitimate or successfully
 - A successfully proxied class counts toward attendance and knowledge. An inspected dummy is removed, so it does not count as a successful proxy.
 - Operation 100% changes the **official attendance recorded in the fictional game** to 100% before an eligibility update. It does not grant actual learning, knowledge or insight.
 - Store academic learning attendance separately from official attendance.
-- The precise policy for selecting which exams are barred, repeated updates and how edited records interact with later classes is open. Confirm before implementing. Do not double-penalize a player for the same eligibility restriction.
+- Apply bans in chronological order. Count previously served bans against later restrictions. A rate below 30% at an exam fails the course. Editing covers classes already held. Later absences count normally.
 
 ## 6. Knowledge, insights and cooperative exams
 
 Players are deliberately not able to answer everything on their own. Studying/attending and successful proxying grant knowledge.
 
-At **100% knowledge-earning attendance**, a player has insight into **50% of the exam questions** (e.g., 10 of 20). Players at lower attendance should have less knowledge; the exact curve is not approved yet. A player who manually changes official attendance to 100% does not gain this benefit.
+At **100% knowledge-earning attendance**, a player has insight into **50% of the exam questions** (e.g., 10 of 20). Players at lower attendance should have less knowledge; the provisional count is ten times the learned fraction rounded down. A player who manually changes official attendance to 100% does not gain this benefit.
 
 Design each exam's question pool to include:
 - Class-only questions: cannot be learned from hidden books. Sharing an answer from an informed teammate is possible.
@@ -104,7 +104,7 @@ Players can:
 4. Sneak to hidden books and reveal answers.
 5. Finish before the exam timer ends.
 
-The actual quiz UI, answer representation, timer, passing threshold and detection penalties require design approval. Do not use real exam questions or connect to real academic services.
+Each fictional paper has 20 three-choice questions and a 150-second timer. Book searches and answer sharing in sight of staff raise suspicion. At the catch threshold the carried item is lost and detention lasts five seconds.
 
 ## 7. Academic grading
 
@@ -119,7 +119,7 @@ The user liked the following working weights, originally provided as an example;
 | Final | 40% |
 | **Total** | **100%** |
 
-Track per-player, per-course results. Barred or failed assessments reduce the weighted result. Decide the final grade-point mapping, graduation logic for failed courses, and pass threshold before implementation. Keep the final results visible even when a player performs poorly.
+Track results per course and player. Use a provisional 50 percent pass mark and linear 0 to 4 grade points. Average both courses for CGPA. Graduation requires passing both. Results stay visible for everyone.
 
 ## 8. Intended controls
 
@@ -133,7 +133,7 @@ Track per-player, per-course results. Barred or failed assessments reduce the we
 | Left mouse button | Aim |
 | Right mouse button | Throw |
 
-No gameplay camera mode switching or independent camera movement; the camera follows the player at eye level and rotates. No gameplay restart key. The current R preview shortcut reported by Codex is a development-only return-to-gate tool, not a final gameplay restart.
+No gameplay camera mode switching or independent camera movement; the camera follows the player at eye level and rotates. No gameplay restart key. R browses exam questions.
 
 All controls must respect faculty-approved APIs. Document current template-compatible substitutes until missing callback permissions are clarified.
 
@@ -141,7 +141,7 @@ All controls must respect faculty-approved APIs. Document current template-compa
 
 - Teachers: simple scripted patrols, field-of-view/distance checks, distraction and inspection states first. Use manageable state machines, not complex AI or pathfinding unless requested.
 - Students: ambient waypoint movement or idle activities. Prioritize believable population over complexity.
-- Multiplayer: maximum four players. Cooperation is central to the exam and mischief systems. Plan shared world state and stable entity IDs from the beginning. A host-authoritative LAN design is a suggested simple approach, not an approved protocol; obtain permission for networking and agree on connection/disconnection rules.
+- Approved LAN mode uses Python standard-library TCP sockets. The host controls the simulation for up to four students. Departing guests are removed and host departure ends play.
 - Separate gameplay logic from rendering, so future synchronization can reuse the same rules.
 
 ## 10. Design guardrails

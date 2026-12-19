@@ -22,7 +22,7 @@ class CreatorTests(unittest.TestCase):
     def test_entry_and_cursor(self):
         for gender,x in (("female",640),("male",820)):
             with (
-                patch.object(c, "creator", Creator()),
+                patch.object(c, "play", c.Play(c.campus)), patch.object(c, "creator", Creator()),
                 patch.object(c, "glutPostRedisplay"),
                 patch.object(c, "controls", create=True) as controls,
                 patch.object(c, "camera", Camera()),
@@ -44,7 +44,7 @@ class CreatorTests(unittest.TestCase):
 
     def test_drag_wraps_and_release_stops_rotation(self):
         page = Creator()
-        with patch.object(c, "creator", page), patch.object(c, "controls") as controls, patch.object(c, "glutPostRedisplay"):
+        with patch.object(c, "play", c.Play(c.campus)), patch.object(c, "creator", page), patch.object(c, "controls") as controls, patch.object(c, "glutPostRedisplay"):
             c.mouse(0,0,200,300)
             controls.drag_position.return_value = (320,300)
             c.idle()

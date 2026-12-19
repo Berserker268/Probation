@@ -14,6 +14,11 @@ GATE_DEPTH = 21
 CLEARANCE = 6
 
 # The residence assignments follow the left/right order in the supplied sketch.
+BUILDING_NAMES = {
+    "academic": "Onnesha", "faculty": "Surjodoy", "exam": "Exam Hall",
+    "library": "Aysha Abed Library", "cafe": "Tripti",
+    "cedar": "Malancho Hall", "maple": "Nikunjo Hall",
+}
 HALL_BY_GENDER = {"female": "cedar", "male": "maple"}
 
 TRUNK_RADIUS = 6.5
@@ -22,4 +27,5 @@ BASIN_RADIUS = 76
 START = (0, PORCH_END+40, 0, 0)
 
 SPEED = 156.0
+INDOOR_SPEED = 78.0
 SENSITIVITY = .13

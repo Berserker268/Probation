@@ -13,6 +13,7 @@ api.ScreenToClient.argtypes = [HWND, POINTER(POINT)]
 api.GetCursorPos.argtypes = [POINTER(POINT)]
 api.SetCursorPos.argtypes = [INT, INT]
 api.ShowCursor.argtypes = [BOOL]
+api.PostMessageW.argtypes = [HWND, INT, INT, INT]
 
 
 class Controls:
@@ -20,6 +21,10 @@ class Controls:
         self.window = api.GetActiveWindow()
         self.center = None
         self.last = perf_counter()
+
+    def request_close(self):
+        self.release()
+        api.PostMessageW(self.window, 0x0010, 0, 0)  # WM_CLOSE
 
     def client_size(self):
         rect = RECT()
@@ -48,6 +53,12 @@ class Controls:
             self.center = point.x, point.y
             self.last = perf_counter()
 
+    def pointer(self):
+        point=POINT()
+        if (self.focused() and api.GetCursorPos(byref(point))
+                and api.ScreenToClient(self.window,byref(point))):
+            return point.x,point.y
+
     def drag_position(self):
         """Read a held left button without capturing or warping the cursor."""
         point = POINT()
@@ -56,6 +67,9 @@ class Controls:
                 and api.ScreenToClient(self.window, byref(point))):
             return point.x, point.y
         return None
+
+    def shift(self):
+        return bool(api.GetAsyncKeyState(0xA0) & 0x8000)
 
     def poll(self):
         if not self.focused():

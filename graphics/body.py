@@ -32,7 +32,7 @@ def legs(m,skin):
             m.ellipsoid(0xdaa976,x+side*.55,y+8-(z-99)*1.6,z,2.3,.4,.37,8)
         m.loft(SHORTS,[(115,side*7.65,.6,6.5,6.5),(117,side*7.4,.5,6.55,6.6),
                        (124,side*5.4,0,6.25,7.2),(128,side*5,0,5.9,7)])
-    m.flush()
+        m.flush()
 
 
 def arm(m,side,skin,jacket):
