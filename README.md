@@ -2,7 +2,7 @@
 
 ![Probation campus plan](campus_layout.svg)
 
-Install PyOpenGL with `python -m pip install PyOpenGL`. Run `python main.py` with PyOpenGL and GLUT. On the title screen choose Play Solo (Enter), Host LAN (H) or Join LAN (J), then create your student. Click the swatches and hairstyle buttons, hold the left mouse button over the preview and drag horizontally to rotate through 360 degrees (or use the arrows), and switch between portrait and full body. Confirm with the gold button or Enter. Esc returns to the title screen. The window is resizable.
+Install PyOpenGL with `python -m pip install PyOpenGL`. Run `python main.py` with PyOpenGL and GLUT. On the title screen choose Play Solo (Enter), Host LAN (H) or Join LAN (J), then create your student. Click the swatches and hairstyle buttons, hold the left mouse button over the preview and drag horizontally to rotate through 360 degrees (or use the arrows), and switch between portrait and full body. Confirm with the gold button or Enter. Esc returns to the title screen. The game starts in borderless fullscreen on Windows. Press F11 to switch to a resizable window or back to fullscreen.
 
 On the title screen, S opens Settings. Use the arrows to adjust mouse sensitivity and vertical field of view. Toggle Invert Y to reverse vertical mouse look. R restores the defaults of 1x speed, 70 degrees and normal look. Preferences save automatically to `%LOCALAPPDATA%\Probation\settings.json` on this PC. Esc returns to the title. From the title choose Exit or press Esc, then Y to confirm or Esc to cancel.
 

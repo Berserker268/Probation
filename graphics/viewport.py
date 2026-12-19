@@ -22,3 +22,19 @@ class Viewport:
     def menu_point(self, x, y):
         left, top = self.padding
         return x / self.scale - left, y / self.scale - top
+
+    @property
+    def pane_offset(self):
+        return self.padding[0]/2
+
+    def creator_point(self,x,y,dragging=False):
+        u,v=self.menu_point(x,y)
+        if dragging or u<524:
+            return u+self.pane_offset,v
+        return max(524,u-self.pane_offset),v
+
+    @property
+    def title_layout(self):
+        extra=self.padding[0]
+        growth=min(115,extra*.45)
+        return -extra+growth*.22,324+growth

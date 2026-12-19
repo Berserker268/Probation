@@ -1,6 +1,6 @@
 ﻿"""Windows input for the inspection camera. No extra GLUT callbacks needed."""
-from ctypes import WinDLL, byref, POINTER
-from ctypes.wintypes import HWND, POINT, RECT, BOOL, SHORT, INT
+from ctypes import Structure, sizeof, WinDLL, byref, POINTER
+from ctypes.wintypes import HWND, POINT, RECT, DWORD, HANDLE, BOOL, SHORT, INT
 from time import perf_counter, sleep
 
 api = WinDLL("user32")
@@ -16,11 +16,50 @@ api.ShowCursor.argtypes = [BOOL]
 api.PostMessageW.argtypes = [HWND, INT, INT, INT]
 
 
+class MonitorInfo(Structure):
+    _fields_ = [("size",DWORD), ("bounds",RECT), ("work",RECT), ("flags",DWORD)]
+
+
+api.MonitorFromWindow.argtypes = [HWND,DWORD]
+api.MonitorFromWindow.restype = HANDLE
+api.GetMonitorInfoW.argtypes = [HANDLE,POINTER(MonitorInfo)]
+api.GetWindowRect.argtypes = [HWND,POINTER(RECT)]
+api.GetWindowLongW.argtypes = [HWND,INT]
+api.SetWindowLongW.argtypes = [HWND,INT,INT]
+api.SetWindowPos.argtypes = [HWND,HWND,INT,INT,INT,INT,DWORD]
+
+
 class Controls:
     def __init__(self):
         self.window = api.GetActiveWindow()
+        self.windowed = None
         self.center = None
         self.last = perf_counter()
+
+    def toggle_fullscreen(self):
+        """Keep the existing GLUT context, changing only its window frame."""
+        style_index = -16
+        style = api.GetWindowLongW(self.window,style_index)
+        if self.windowed is None:
+            monitor = api.MonitorFromWindow(self.window,2)
+            info = MonitorInfo(sizeof(MonitorInfo))
+            old = RECT()
+            if not (api.GetMonitorInfoW(monitor,byref(info))
+                    and api.GetWindowRect(self.window,byref(old))):
+                return
+            saved = style,old
+            target = info.bounds
+            new_style = style & ~0x00CF0000  # WS_OVERLAPPEDWINDOW
+        else:
+            new_style,target = self.windowed
+            saved = None
+        api.SetWindowLongW(self.window,style_index,new_style)
+        if api.SetWindowPos(self.window,None,target.left,target.top,
+                            target.right-target.left,target.bottom-target.top,
+                            0x0024):  # FRAMECHANGED | NOZORDER
+            self.windowed = saved
+        else:
+            api.SetWindowLongW(self.window,style_index,style)
 
     def request_close(self):
         self.release()

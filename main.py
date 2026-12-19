@@ -1,6 +1,6 @@
 """GLUT entry point and input routing for Probation."""
 from OpenGL.GLUT import (
-    GLUT_DEPTH, GLUT_DOUBLE, GLUT_RGB, glutCreateWindow,
+    GLUT_DEPTH, GLUT_DOUBLE, GLUT_RGB, GLUT_KEY_F11, glutSpecialFunc, glutCreateWindow,
     glutDisplayFunc, glutIdleFunc, glutInit, glutInitDisplayMode,
     glutInitWindowSize, glutKeyboardFunc, glutMainLoop, glutMouseFunc,
     glutPostRedisplay,
@@ -77,6 +77,12 @@ def confirm():
     glutPostRedisplay()
 
 
+def special_key(key,x,y):
+    if key==GLUT_KEY_F11:
+        controls.toggle_fullscreen()
+        glutPostRedisplay()
+
+
 def keyboard(key,x,y):
     k=key.decode("ascii","ignore").lower()
     if creator.landing:
@@ -105,7 +111,7 @@ def keyboard(key,x,y):
 def mouse(button, state, x, y):
     if creator.landing:
         if button==0 and state==0:
-            choose(pick(*viewport.menu_point(x,y),creator.page))
+            choose(pick(*viewport.menu_point(x,y),creator.page,viewport))
         return
     if creator.active and (play.mode!="creator" or play.error):
         return
@@ -119,7 +125,7 @@ def mouse(button, state, x, y):
         creator.drag = None
     if button == 0 and state == 0:
         if creator.active:
-            creator.click(*viewport.menu_point(x,y))
+            creator.click(*viewport.creator_point(x,y))
             if creator.active:
                 glutPostRedisplay()
             else:
@@ -131,7 +137,7 @@ def mouse(button, state, x, y):
 def idle():
     if creator.landing:
         point=controls.pointer()
-        hover=pick(*viewport.menu_point(*point),creator.page) if point else None
+        hover=pick(*viewport.menu_point(*point),creator.page,viewport) if point else None
         if hover!=creator.hover or perf_counter()-renderer.last_frame>=1/24:
             creator.hover=hover
             glutPostRedisplay()
@@ -149,7 +155,7 @@ def idle():
             if point is None:
                 creator.drag = None
             else:
-                creator.rotate(viewport.menu_point(*point)[0])
+                creator.rotate(viewport.creator_point(*point,dragging=True)[0])
         if creator.tick():
             glutPostRedisplay()
         else:
@@ -183,6 +189,8 @@ def main():
     glutDisplayFunc(display)
     glutKeyboardFunc(keyboard)
     controls = Controls()
+    glutSpecialFunc(special_key)
+    controls.toggle_fullscreen()
     glutMouseFunc(mouse)
     glutIdleFunc(idle)
     try:

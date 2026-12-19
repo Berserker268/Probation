@@ -11,26 +11,28 @@ OPTIONS=(("solo","PLAY SOLO","ENTER"),("host","HOST LAN","H"),("join","JOIN LAN"
 LEFT,TOP,WIDTH,HEIGHT,STEP=63,339,324,64,81
 
 
-def pick(x,y,page="title"):
+def pick(x,y,page="title",viewport=None):
+    offset,width=viewport.title_layout if viewport else (0,WIDTH)
+    x-=offset
     if page=="settings":
         for i,field in enumerate(("speed","fov","invert","reset","back")):
-            if LEFT<=x<LEFT+WIDTH and TOP+i*STEP<=y<TOP+i*STEP+HEIGHT:
+            if LEFT<=x<LEFT+width and TOP+i*STEP<=y<TOP+i*STEP+HEIGHT:
                 if i<2:
                     if x<LEFT+45:
                         return field+"<"
-                    if x>=LEFT+WIDTH-45:
+                    if x>=LEFT+width-45:
                         return field+">"
                     return None
                 return field
         return None
     if page=="exit":
-        if LEFT<=x<LEFT+WIDTH and TOP+STEP<=y<TOP+STEP+HEIGHT:
+        if LEFT<=x<LEFT+width and TOP+STEP<=y<TOP+STEP+HEIGHT:
             return "quit"
-        if LEFT<=x<LEFT+WIDTH and TOP+2*STEP<=y<TOP+2*STEP+HEIGHT:
+        if LEFT<=x<LEFT+width and TOP+2*STEP<=y<TOP+2*STEP+HEIGHT:
             return "back"
         return None
     for i,(mode,_,_) in enumerate(OPTIONS):
-        if LEFT<=x<LEFT+WIDTH and TOP+i*STEP<=y<TOP+i*STEP+HEIGHT:
+        if LEFT<=x<LEFT+width and TOP+i*STEP<=y<TOP+i*STEP+HEIGHT:
             return mode
     return None
 
@@ -45,17 +47,19 @@ def draw(viewport,creator):
     hover=creator.hover
     overlay(viewport)
     dx,dy=viewport.padding
+    offset,width=viewport.title_layout
+    edge=offset+width-WIDTH
     for shift,shade in ((8,GOLD),(0,NAVY)):
-        patch(shade,(-dx,-dy),(532+shift+dy*.15,-dy),
-              (412+shift-dy*.15,800+dy),(-dx,800+dy))
+        patch(shade,(-dx,-dy),(532+edge+shift+dy*.15,-dy),
+              (412+edge+shift-dy*.15,800+dy),(-dx,800+dy))
     # Faint notebook ruling and a stitched margin.
     for i in range(-int(dy//32),26+int(dy//32)):
         y=i*32
-        rect(-dx,y,531+dx-y*.15,1,0x263651)
-    rect(32,-dy,2,800+2*dy,0x743e4c)
+        rect(-dx,y,531+edge+dx-y*.15,1,0x263651)
+    rect(32+offset,-dy,2,800+2*dy,0x743e4c)
     glEnd()
     glPushMatrix()
-    glTranslatef(58,248,0)
+    glTranslatef(58+offset+(width-WIDTH)/2,248,0)
     glRotatef(-6,0,0,1)
     glBegin(GL_QUADS)
     text(5,8,"PROBATION",0x0e192e,61)
@@ -70,6 +74,8 @@ def draw(viewport,creator):
     patch(0xffe3a2,(346,-103),(407,-156),(380,-80))
     glEnd()
     glPopMatrix()
+    glPushMatrix()
+    glTranslatef(offset,0,0)
     glBegin(GL_QUADS)
     page=creator.page
     if page=="settings":
@@ -79,13 +85,13 @@ def draw(viewport,creator):
             ("speed","MOUSE SPEED",f"{prefs.sensitivity/100:.2f} X"),
             ("fov","VERTICAL FOV",str(prefs.fov)+" DEG"))):
             y=TOP+i*STEP
-            rect(LEFT,y,WIDTH,HEIGHT,0x354968)
-            for x,arrow in ((LEFT,"<"),(LEFT+WIDTH-45,">")):
+            rect(LEFT,y,width,HEIGHT,0x354968)
+            for x,arrow in ((LEFT,"<"),(LEFT+width-45,">")):
                 hot=hover==field+arrow
                 rect(x,y,45,HEIGHT,GOLD if hot else 0x465e83)
                 text(x+22,y+41,arrow,NAVY if hot else PAPER,22,True)
-            text(LEFT+WIDTH/2,y+23,name,PAPER,14,True)
-            label(LEFT+WIDTH/2,y+50,value,GOLD,19,True)
+            text(LEFT+width/2,y+23,name,PAPER,14,True)
+            label(LEFT+width/2,y+50,value,GOLD,19,True)
         options=(("invert","INVERT Y","ON" if prefs.invert else "OFF"),
                  ("reset","DEFAULTS","R"),("back","BACK","ESC"))
         start=2
@@ -101,10 +107,11 @@ def draw(viewport,creator):
     for i,(mode,name,key) in enumerate(options,start):
         hot=hover==mode or (not hover and not i)
         x,y=LEFT,TOP+i*STEP
-        rect(x,y+5,WIDTH,HEIGHT,0x101d33)
-        rect(x,y,WIDTH,HEIGHT,GOLD if hot else 0x354968)
+        rect(x,y+5,width,HEIGHT,0x101d33)
+        rect(x,y,width,HEIGHT,GOLD if hot else 0x354968)
         if hot:
             rect(x,y,6,HEIGHT,RED)
         text(x+22,y+42,name,NAVY if hot else PAPER,23)
-        text(x+272,y+39,key,NAVY if hot else GOLD,14,True)
+        text(x+width-52,y+39,key,NAVY if hot else GOLD,14,True)
     glEnd()
+    glPopMatrix()

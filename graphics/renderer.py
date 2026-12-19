@@ -130,8 +130,9 @@ def display(camera, creator, viewport,play=None):
     eye = camera.x,camera.y,camera.player.eye_height
     a,p = radians(camera.heading),radians(camera.pitch)
     if creator.landing:
-        eye=(-125,-410,75)
-        a,p=radians(-3),radians(-4)
+        wide=min(1,viewport.padding[0]/230)
+        eye=(-125+43*wide,-410-60*wide,75+21*wide)
+        a,p=radians(-3-7*wide),radians(-4-6*wide)
     glBegin(GL_QUADS)
     # Fill the viewport before applying the world camera.
     for j in range(16):
